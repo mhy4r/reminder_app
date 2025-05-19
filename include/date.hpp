@@ -2,6 +2,7 @@
 #define DATE_HPP
 
 #include <cmath>
+#include <string>
 
 class Date {
     public:

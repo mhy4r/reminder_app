@@ -10,12 +10,14 @@
 #include <vector>
 #include "user.hpp"
 #include "date.hpp"
+#include "constants.hpp"
 
 class System {
     public:
     private:
         void read_csv(std::ifstream& csv);
 
+        bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);
         void logout();

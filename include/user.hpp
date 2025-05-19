@@ -13,6 +13,7 @@ class User {
     private:
         std::string username_;
         std::string password_;
+        Calendar calendar_;
 };
 
 #endif // USER_HPP

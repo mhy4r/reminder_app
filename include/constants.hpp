@@ -3,14 +3,15 @@
 
 #include <iostream>
 #include <string>
-
-namespace Status {
+namespace Response {
     inline const std::string OK = "OK";
     inline const std::string EMPTY = "Empty";
     inline const std::string NOT_FOUND = "Not Found";
     inline const std::string BAD_REQUEST = "Bad Request";
-    inline const std::string PERMISSION_DENIED= "Permission Denied";
-}
+    inline const std::string PERMISSION_DENIED = "Permission Denied";
+    inline const std::string OVERLAP = "Overlap";
+    inline const std::string HOLIDAY_ERROR = "Holiday Found";
+};
 
 inline void print_msg (const std::string& msg)
 {

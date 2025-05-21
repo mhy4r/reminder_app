@@ -4,4 +4,11 @@ User::User(std::string username, std::string password)
 {
     username_ = username;
     password_ = password;
+    ev_id = 0;
+}
+
+void User::create_event(Date date, int s_time, int dur, std::string title, std::string description, bool is_holiday)
+{
+    std::shared_ptr<Event> ev = std::make_shared<Event> (++ev_id, title, description, s_time, dur);
+    calendar_.add_new_event(date, ev, is_holiday);
 }

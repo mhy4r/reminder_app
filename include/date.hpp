@@ -13,6 +13,7 @@ class Date {
         Date(std::string date);
         bool operator < (const Date& d) const;
         bool operator == (const Date &a);
+        Date add_days(int n);
 
 
         int get_day() const { return day_;}

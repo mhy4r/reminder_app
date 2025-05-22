@@ -19,7 +19,10 @@ Date::Date(std::string date)
     if (!(iss >> day >> sep1 >> month >> sep2 >> year) || sep1 != '/' || sep2 != '/' || !is_valid(day, month, year)) {
         throw Status::bad_request();
     }
-    Date(day, month, year);
+    day_ = day;
+    month_ = month;
+    year_ = year;
+    // problem here
 }
 
 bool Date::operator<(const Date &d) const
@@ -32,4 +35,19 @@ bool Date::operator<(const Date &d) const
 
 bool Date::operator==(const Date& a) {
     return (a.year_ == year_) && (a.month_ == month_) && (a.day_ == day_);
+}
+
+Date Date::add_days(int n)
+{
+    int day = day_, month = month_, year = year_;
+    day += n;
+    if (day > 30) {
+        month += day / 30;
+        day %= 30;
+        if (month > 12) {
+            year += month / 12;
+            month %= 12;
+        }
+    }
+    return Date(day, month, year);
 }

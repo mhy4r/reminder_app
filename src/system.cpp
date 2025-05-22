@@ -13,7 +13,7 @@ void System::read_csv(std::ifstream& csv)
         while (std::getline(stream, token, ',')) {
             tokens.push_back(token);
         }
-        holidays_.push_back(Date(tokens[0], tokens[1], tokens[2]));
+        holidays_.push_back(std::make_shared<Date>(tokens[0], tokens[1], tokens[2]));
     }
 }
 
@@ -22,8 +22,18 @@ void System::handle_new_event(std::string date, std::string s_time, std::string 
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
-    Date the_date = date;
+    Date the_date(date);
     logged_in_->create_event(the_date, std::stoi(s_time), std::stoi(dur), title, description, is_holiday(the_date));
+    print_msg(Response::OK);
+}
+
+void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    Date start(s_date), finish(f_date);
+    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish));
     print_msg(Response::OK);
 }
 
@@ -44,7 +54,9 @@ void System::sign_up(std::string username, std::string password)
         throw Status::bad_request();
     }
     else {
-        users_.push_back(std::make_shared<User>(username, password));
+        std::shared_ptr<User> u = std::make_shared<User>(username, password);
+        users_.push_back(u);
+        logged_in_ = u;
         print_msg(Response::OK);
     }
 }
@@ -92,4 +104,15 @@ bool System::is_holiday(Date &date)
     if (std::find(holidays_.begin(), holidays_.end(), date) == holidays_.end())
         return false;
     return true;
+}
+
+std::vector<std::shared_ptr<Date>> System::get_holidays_between(Date d1, Date d2)
+{
+    std::vector<std::shared_ptr<Date>> out;
+    for (auto& d : holidays_) {
+        if (d1 <= *d && *d <= d2) {
+            out.push_back(d);
+        }
+    }
+    return out;
 }

@@ -12,7 +12,8 @@ class Date {
         Date(std::string day, std::string month, std::string year) { Date(std::stoi(day), std::stoi(month), (std::stoi(year))); }
         Date(std::string date);
         bool operator < (const Date& d) const;
-        bool operator == (const Date &a);
+        bool operator <= (const Date& d) const;
+        bool operator == (const Date &a) const;
         Date add_days(int n);
 
 

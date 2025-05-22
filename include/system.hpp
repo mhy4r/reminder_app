@@ -19,6 +19,8 @@ class System {
     private:
         void read_csv(std::ifstream& csv);
         void handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description);
+        void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description);
+
 
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
@@ -27,8 +29,9 @@ class System {
         void run();
 
         bool is_holiday(Date& date);
+        std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
 
-        std::vector<Date> holidays_;
+        std::vector<std::shared_ptr<Date>> holidays_;
         std::vector<std::shared_ptr<User>> users_;
         std::shared_ptr<User> logged_in_;
 };

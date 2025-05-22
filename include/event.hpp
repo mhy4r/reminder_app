@@ -17,10 +17,4 @@ class Event
         int duration_;
 };
 
-// class Pevent : public Event {
-//     public:
-//         Pevent()
-//     private:
-// }
-
 #endif //EVENT_HPP

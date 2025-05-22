@@ -33,9 +33,16 @@ bool Date::operator<(const Date &d) const
     return false;
 }
 
-bool Date::operator==(const Date& a) {
+bool Date::operator==(const Date& a) const {
     return (a.year_ == year_) && (a.month_ == month_) && (a.day_ == day_);
 }
+
+bool Date::operator<=(const Date &d) const
+{
+    if (*this < d || *this == d) return true;
+    return false;
+}
+
 
 Date Date::add_days(int n)
 {

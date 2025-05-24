@@ -16,6 +16,7 @@ class User {
         bool is_password(std::string password) { return password == password_; }
         void create_event(Date date, int s_time, int dur, std::string title, std::string description, bool is_holiday);
         void create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays);
+        void create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, const std::vector<WeekDays>& week_days);
     private:
 
         int ev_id;

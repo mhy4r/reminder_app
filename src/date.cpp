@@ -43,6 +43,10 @@ bool Date::operator<=(const Date &d) const
     return false;
 }
 
+Date Date::operator ++(int)
+{
+    return this->add_days(1);
+}
 
 Date Date::add_days(int n)
 {
@@ -57,4 +61,9 @@ Date Date::add_days(int n)
         }
     }
     return Date(day, month, year);
+}
+
+WeekDays Date::what_day()
+{
+    return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + 6) % 7);
 }

@@ -11,6 +11,32 @@ void Calendar::add_new_event(Date date, std::shared_ptr<Event> event, bool is_ho
     data_[date].push_back(event);
 }
 
+void Calendar::add_new_PDevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays)
+{
+    while (s_date <= f_date) {
+        bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
+        return *d == s_date;}) != holidays.end();
+        add_new_event(s_date, event, is_holiday);
+        s_date++;
+    }
+}
+
+void Calendar::add_new_PWevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays, const std::vector<WeekDays> &week_days)
+{
+    for (auto& day : week_days) {
+        Date date = s_date;
+        while (date.what_day() != day) {
+            date++;
+        }
+        while (date <= f_date) {
+            bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
+            return *d == date;}) != holidays.end();
+            add_new_event(date, event, is_holiday);
+            date.add_days(7);
+        }
+    }
+}
+
 bool Calendar::over_lap_check(Date date, std::shared_ptr<Event> event)
 {
     auto& events_this_day = data_[date];

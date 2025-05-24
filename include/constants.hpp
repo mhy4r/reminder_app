@@ -3,6 +3,8 @@
 
 #include <iostream>
 #include <string>
+#include <unordered_map>
+
 namespace Response {
     inline const std::string OK = "OK";
     inline const std::string EMPTY = "Empty";

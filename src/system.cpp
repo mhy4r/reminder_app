@@ -37,6 +37,16 @@ void System::handle_new_PDevent(std::string s_date, std::string f_date, std::str
     print_msg(Response::OK);
 }
 
+void System::handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    Date start(s_date), finish(f_date);
+    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_commas(week_days)));
+    print_msg(Response::OK);
+}
+
 bool System::is_dup_username(std::string username)
 {
     auto it = std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> a) {
@@ -93,17 +103,50 @@ void System::logout()
     }
 }
 
+std::vector<std::string> System::split_commas(const std::string& line) {
+    std::vector<std::string> tokens;
+    std::istringstream iss(line);
+    std::string token;
+    while (std::getline(iss >> std::ws, token, ',')) {
+        tokens.push_back(token);
+    }
+    return tokens;
+}
+
+std::vector<std::string> System::tokenize(const std::string& line) {
+    std::istringstream iss(line);
+    return {std::istream_iterator<std::string>(iss),
+            std::istream_iterator<std::string>()};
+}
+
 void System::run()
 {
     // error handling and translation will be done here
-    // + calling command handler
+
+    // std::string line;
+    // while(std::getline(std::cin, line)) {
+    //     auto tokens = tokenize(line);
+    //     command_handler(tokens);
+    //      //handle exception
+    // }
 }
 
 bool System::is_holiday(Date &date)
 {
-    if (std::find(holidays_.begin(), holidays_.end(), date) == holidays_.end())
+    if (std::find_if(holidays_.begin(), holidays_.end(), [&] (std::shared_ptr<Date> d) {
+        return *d == date; }) == holidays_.end())
         return false;
     return true;
+}
+
+std::vector<WeekDays> System::weekdays_enum_convertor(std::vector<std::string> days)
+{
+    std::vector<WeekDays> out;
+    out.resize(days.size());
+    for (auto& d : days) {
+        out.push_back(stringToType(d));
+    }
+    return out;
 }
 
 std::vector<std::shared_ptr<Date>> System::get_holidays_between(Date d1, Date d2)

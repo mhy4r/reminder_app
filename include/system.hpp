@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <fstream>
+#include <iterator>
 #include <sstream>
 #include <vector>
 #include "user.hpp"
@@ -20,15 +21,20 @@ class System {
         void read_csv(std::ifstream& csv);
         void handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description);
         void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description);
+        void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days);
 
 
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);
         void logout();
+        void command_handler(std::vector<std::string>);
+        std::vector<std::string> split_commas(const std::string& line);
+        std::vector<std::string> tokenize(const std::string& line);
         void run();
 
         bool is_holiday(Date& date);
+        std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string>);
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
 
         std::vector<std::shared_ptr<Date>> holidays_;

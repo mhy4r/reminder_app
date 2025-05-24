@@ -8,7 +8,7 @@ void Calendar::add_new_event(Date date, std::shared_ptr<Event> event, bool is_ho
     if (is_holiday) {
         throw Status::holiday_error();
     }
-    data_[date].push_back(event);
+    data_[date].events_.push_back(event);
 }
 
 void Calendar::add_new_PDevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays)
@@ -52,9 +52,28 @@ void Calendar::add_new_PMevent(Date s_date, Date f_date, std::shared_ptr<Event> 
     }
 }
 
+void Calendar::add_new_task(Date date, std::shared_ptr<Task> task)
+{
+    data_[date].tasks_.push_back(task);
+}
+
+void Calendar::delete_task(int id)
+{
+    for (auto& [date, vecs] : data_) {
+        std::vector<std::shared_ptr<Task>>& tasks = vecs.tasks_;
+        auto it = std::find_if(tasks.begin(), tasks.end(), [&] (std::shared_ptr<Task> ts) {
+            return ts->get_id() == id;});
+        if (it != tasks.end()) {
+            tasks.erase(it);
+            return;
+        }
+    }
+    throw Status::not_found();
+}
+
 bool Calendar::over_lap_check(Date date, std::shared_ptr<Event> event)
 {
-    auto& events_this_day = data_[date];
+    auto& events_this_day = data_[date].events_;
     int s_time = event->get_interval().first, f_time = event->get_interval().second;
     for (auto ev : events_this_day) {
         auto interval = ev->get_interval();

@@ -23,7 +23,10 @@ class System {
         void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description);
         void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days);
         void handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day);
+        void handle_new_task(std::string date, std::string time, std::string title, std::string description);
 
+        void delete_task(std::string id);
+        void edit_task(std::string id);
 
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);

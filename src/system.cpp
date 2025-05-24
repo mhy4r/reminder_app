@@ -27,6 +27,24 @@ void System::handle_new_event(std::string date, std::string s_time, std::string 
     print_msg(Response::OK);
 }
 
+void System::handle_new_task(std::string date, std::string time, std::string title, std::string description)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    Date the_date(date);
+    logged_in_->create_task(the_date, std::stoi(time), title, description);
+    print_msg(Response::OK);
+}
+
+void System::delete_task(std::string id)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    logged_in_->delete_task(std::stoi(id));
+}
+
 void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description)
 {
     if (logged_in_ == nullptr) {

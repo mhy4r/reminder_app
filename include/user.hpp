@@ -17,6 +17,7 @@ class User {
         void create_event(Date date, int s_time, int dur, std::string title, std::string description, bool is_holiday);
         void create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays);
         void create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, const std::vector<WeekDays>& week_days);
+        void create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, int day);
     private:
 
         int ev_id;

@@ -47,6 +47,16 @@ void System::handle_new_PWevent(std::string s_date, std::string f_date, std::str
     print_msg(Response::OK);
 }
 
+void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    Date start(s_date), finish(f_date);
+    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day));
+    print_msg(Response::OK);
+}
+
 bool System::is_dup_username(std::string username)
 {
     auto it = std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> a) {
@@ -137,16 +147,6 @@ bool System::is_holiday(Date &date)
         return *d == date; }) == holidays_.end())
         return false;
     return true;
-}
-
-std::vector<WeekDays> System::weekdays_enum_convertor(std::vector<std::string> days)
-{
-    std::vector<WeekDays> out;
-    out.resize(days.size());
-    for (auto& d : days) {
-        out.push_back(stringToType(d));
-    }
-    return out;
 }
 
 std::vector<std::shared_ptr<Date>> System::get_holidays_between(Date d1, Date d2)

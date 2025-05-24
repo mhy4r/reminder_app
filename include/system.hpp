@@ -22,6 +22,7 @@ class System {
         void handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description);
         void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description);
         void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days);
+        void handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day);
 
 
         bool is_dup_username(std::string username);
@@ -34,7 +35,6 @@ class System {
         void run();
 
         bool is_holiday(Date& date);
-        std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string>);
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
 
         std::vector<std::shared_ptr<Date>> holidays_;

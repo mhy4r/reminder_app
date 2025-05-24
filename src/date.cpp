@@ -10,6 +10,16 @@ bool is_valid(int day, int month, int year)
     return day > 0 && day < 31 && month > 0 && month < 13 && year >= 0;
 }
 
+std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string> days)
+{
+    std::vector<WeekDays> out;
+    out.resize(days.size());
+    for (auto& d : days) {
+        out.push_back(stringToType(d));
+    }
+    return out;
+}
+
 Date::Date(std::string date)
 {
     std::istringstream iss(date);
@@ -43,12 +53,13 @@ bool Date::operator<=(const Date &d) const
     return false;
 }
 
-Date Date::operator ++(int)
+Date& Date::operator ++()
 {
-    return this->add_days(1);
+    add_days(1);
+    return *this;
 }
 
-Date Date::add_days(int n)
+Date& Date::add_days(int n)
 {
     int day = day_, month = month_, year = year_;
     day += n;
@@ -60,7 +71,10 @@ Date Date::add_days(int n)
             month %= 12;
         }
     }
-    return Date(day, month, year);
+    day_ = day;
+    month_ = month;
+    year_ = year;
+    return *this;
 }
 
 WeekDays Date::what_day()

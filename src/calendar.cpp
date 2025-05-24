@@ -17,7 +17,7 @@ void Calendar::add_new_PDevent(Date s_date, Date f_date, std::shared_ptr<Event> 
         bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
         return *d == s_date;}) != holidays.end();
         add_new_event(s_date, event, is_holiday);
-        s_date++;
+        ++s_date;
     }
 }
 
@@ -26,7 +26,8 @@ void Calendar::add_new_PWevent(Date s_date, Date f_date, std::shared_ptr<Event> 
     for (auto& day : week_days) {
         Date date = s_date;
         while (date.what_day() != day) {
-            date++;
+            // could be better
+            ++date;
         }
         while (date <= f_date) {
             bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
@@ -34,6 +35,19 @@ void Calendar::add_new_PWevent(Date s_date, Date f_date, std::shared_ptr<Event> 
             add_new_event(date, event, is_holiday);
             date.add_days(7);
         }
+    }
+}
+
+void Calendar::add_new_PMevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays, int day)
+{
+    while (s_date.get_day() != day) {
+        ++s_date;
+    }
+    while (s_date <= f_date) {
+        bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
+        return *d == s_date;}) != holidays.end();
+        add_new_event(s_date, event, is_holiday);
+        s_date.add_days(30);
     }
 }
 

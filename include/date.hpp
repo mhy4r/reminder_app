@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <string>
+#include <vector>
 #include <sstream>
 #include "exception.hpp"
 
@@ -48,8 +49,8 @@ class Date {
         bool operator < (const Date& d) const;
         bool operator <= (const Date& d) const;
         bool operator == (const Date &a) const;
-        Date operator ++(int);
-        Date add_days(int n);
+        Date& operator ++();
+        Date& add_days(int n);
         WeekDays what_day();
 
 
@@ -65,5 +66,6 @@ class Date {
 const Date DEFAULT_DATE{1, 1, 1404};
 int days_between(const Date& d1, const Date& d2);
 bool is_valid(int day, int month, int year);
+std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string>);
 
 #endif //DATE_HPP

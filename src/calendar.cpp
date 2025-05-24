@@ -41,6 +41,7 @@ void Calendar::add_new_PWevent(Date s_date, Date f_date, std::shared_ptr<Event> 
 void Calendar::add_new_PMevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays, int day)
 {
     while (s_date.get_day() != day) {
+        // absolute need to be changed and optimized
         ++s_date;
     }
     while (s_date <= f_date) {

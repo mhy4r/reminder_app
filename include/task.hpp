@@ -3,15 +3,13 @@
 
 #include <string>
 #include "exception.hpp"
+#include "calendarObject.hpp"
 
-class Task {
+class Task : public Cln_obj
+{
     public:
         Task(int id, std::string title, std::string description, int time);
-        int get_id() {return id_;}
     private:
-        int id_;
-        std::string title_;
-        std::string description_;
         int time_;
 };
 

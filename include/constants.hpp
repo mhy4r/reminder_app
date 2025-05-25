@@ -5,6 +5,8 @@
 #include <string>
 #include <unordered_map>
 
+inline const int DEFAULT_DATE_MOD7 = 6;
+
 namespace Response {
     inline const std::string OK = "OK";
     inline const std::string EMPTY = "Empty";

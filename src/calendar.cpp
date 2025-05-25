@@ -46,7 +46,7 @@ void Calendar::add_new_PMevent(Date s_date, Date f_date, std::shared_ptr<Event> 
     }
     while (s_date <= f_date) {
         bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
-        return *d == s_date;}) != holidays.end();
+            return *d == s_date;}) != holidays.end();
         add_new_event(s_date, event, is_holiday);
         s_date.add_days(30);
     }
@@ -72,6 +72,7 @@ void Calendar::delete_task(int id)
 }
 
 bool Calendar::over_lap_check(Date date, std::shared_ptr<Event> event)
+// instead of event pass the hour bound
 {
     auto& events_this_day = data_[date].events_;
     int s_time = event->get_interval().first, f_time = event->get_interval().second;

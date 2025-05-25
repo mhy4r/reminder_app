@@ -79,5 +79,5 @@ Date& Date::add_days(int n)
 
 WeekDays Date::what_day()
 {
-    return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + 6) % 7);
+    return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + DEFAULT_DATE_MOD7) % 7);
 }

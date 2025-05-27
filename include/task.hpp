@@ -8,7 +8,7 @@
 class Task : public Cln_obj
 {
     public:
-        Task(int id, std::string title, std::string description, int time);
+        Task(int id, std::string title, std::string description, int time, Date date);
     private:
         int time_;
 };

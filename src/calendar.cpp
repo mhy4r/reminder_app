@@ -1,86 +1,113 @@
 #include "calendar.hpp"
 
-void Calendar::add_new_event(Date date, std::shared_ptr<Event> event, bool is_holiday)
+void Calendar::add_new_event(std::shared_ptr<Event> event, bool is_holiday)
 {
-    if (over_lap_check(date, event)) {
+    if (over_lap_check(event->get_date(), event->get_interval())) {
         throw Status::over_lap();
     }
     if (is_holiday) {
         throw Status::holiday_error();
     }
-    data_[date].events_.push_back(event);
+    data_.push_back(event);
 }
 
-void Calendar::add_new_PDevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays)
+void Calendar::add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist)
 {
+    Date s_date = event->get_date(), f_date = event->get_finish_date();
+    auto interval = event->get_interval();
     while (s_date <= f_date) {
-        bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
-        return *d == s_date;}) != holidays.end();
-        add_new_event(s_date, event, is_holiday);
+        if(over_lap_check(s_date, interval))    
+            throw Status::over_lap();
         ++s_date;
     }
+    data_.push_back(event);
+    if (holiday_exist)
+        throw Status::holiday_error();
 }
 
-void Calendar::add_new_PWevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays, const std::vector<WeekDays> &week_days)
+void Calendar::add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector<WeekDays> &holidays, const std::vector<WeekDays> &week_days)
 {
+    bool holiday_caught = false;
+    auto interval = event->get_interval();
     for (auto& day : week_days) {
-        Date date = s_date;
-        while (date.what_day() != day) {
-            // could be better
-            ++date;
+        Date date = event->get_date(), f_date = event->get_finish_date();
+        int offset = (int)day - (int)date.what_day();
+        if (offset != 0) {
+            if(offset < 0) offset += 7;
+            date.add_days(offset);
         }
-        while (date <= f_date) {
-            bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
-            return *d == date;}) != holidays.end();
-            add_new_event(date, event, is_holiday);
-            date.add_days(7);
-        }
+        if (Pevent_over_lap_check(date, f_date, interval, 7))   
+            throw Status::over_lap();
+        if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
+            holiday_caught = true;
     }
+    data_.push_back(event);
+    if (holiday_caught)
+        throw Status::holiday_error();
 }
 
-void Calendar::add_new_PMevent(Date s_date, Date f_date, std::shared_ptr<Event> event, const std::vector<std::shared_ptr<Date>> &holidays, int day)
+// a little dup code to be factored into small funcs
+void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int> &holidays, int day)
 {
-    while (s_date.get_day() != day) {
-        // absolute need to be changed and optimized
-        ++s_date;
+    bool holiday_caught = false;
+    Date date = event->get_date(), f_date = event->get_finish_date();
+    int offset = day - date.get_day();
+    if (offset != 0) {
+        if(offset < 0) offset += 30;
+        date.add_days(offset);
     }
-    while (s_date <= f_date) {
-        bool is_holiday = std::find_if(holidays.begin(), holidays.end(), [&] (std::shared_ptr<Date> d) {
-            return *d == s_date;}) != holidays.end();
-        add_new_event(s_date, event, is_holiday);
-        s_date.add_days(30);
-    }
+    if (Pevent_over_lap_check(date, f_date, event->get_interval(), 30))
+        throw Status::holiday_error();
+    if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
+        holiday_caught = true;
+    data_.push_back(event);
+    if (holiday_caught)
+        throw Status::holiday_error();
 }
 
-void Calendar::add_new_task(Date date, std::shared_ptr<Task> task)
+void Calendar::add_new_task(std::shared_ptr<Task> task)
 {
-    data_[date].tasks_.push_back(task);
+    data_.push_back(task);
 }
 
 void Calendar::delete_task(int id)
 {
-    for (auto& [date, vecs] : data_) {
-        std::vector<std::shared_ptr<Task>>& tasks = vecs.tasks_;
-        auto it = std::find_if(tasks.begin(), tasks.end(), [&] (std::shared_ptr<Task> ts) {
-            return ts->get_id() == id;});
-        if (it != tasks.end()) {
-            tasks.erase(it);
-            return;
+    for (auto it = data_.begin(); it < data_.end(); ++it) {
+        if (auto task = std::dynamic_pointer_cast<Task>(*it)) {
+            if (task->get_id() == id) {
+                data_.erase(it);
+                return;
+            }
         }
     }
     throw Status::not_found();
 }
 
-bool Calendar::over_lap_check(Date date, std::shared_ptr<Event> event)
-// instead of event pass the hour bound
+void Calendar::report()
+{}
+
+bool Calendar::over_lap_check(Date date, std::pair<int,int> event_interval)
 {
-    auto& events_this_day = data_[date].events_;
-    int s_time = event->get_interval().first, f_time = event->get_interval().second;
-    for (auto ev : events_this_day) {
-        auto interval = ev->get_interval();
-        if ((s_time < interval.second) && (f_time > interval.first)) {
-            return true;
+    for (auto obj : data_) {
+        if (auto ev = std::dynamic_pointer_cast<Event>(obj)) {
+            if (ev->get_date() == date) {
+                auto interval = ev->get_interval();
+                if ((event_interval.first < interval.second) && (event_interval.second > interval.first)) {
+                    return true;
+                }
+            }
         }
     }
     return false;
 }
+
+bool Calendar::Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step)
+{
+    while (date <= f_date) {
+        if(over_lap_check(date, interval))    
+            return true;
+        date.add_days(step);
+    }
+    return false;
+}
+

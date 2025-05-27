@@ -10,8 +10,8 @@ class Pevent : public Event
     public:
         Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date);
         virtual bool is_on_day(Date date) = 0;
+        Date get_finish_date() {return finish_date_;}
     protected:
-        Date start_date_;
         Date finish_date_;
     private:
 };
@@ -40,7 +40,6 @@ class PMevent : public Pevent
         bool is_on_day(Date date) override;
     private:
         int repeated_day_;
-        // std::vector<WeekDays> repeat_days_;
 };
 
 #endif //PERIODIC_EVENT_HPP

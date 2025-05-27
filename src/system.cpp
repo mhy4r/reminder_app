@@ -19,6 +19,7 @@ void System::read_csv(std::ifstream& csv)
 
 void System::handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description)
 {
+    // wrap these 3 lines in a function
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
@@ -51,7 +52,7 @@ void System::handle_new_PDevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish));
+    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, is_holiday_between(start, finish));
     print_msg(Response::OK);
 }
 
@@ -61,7 +62,7 @@ void System::handle_new_PWevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_commas(week_days)));
+    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod7(start, finish), weekdays_enum_convertor(split_commas(week_days)));
     print_msg(Response::OK);
 }
 
@@ -71,7 +72,7 @@ void System::handle_new_PMevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day));
+    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod30(start, finish), std::stoi(day));
     print_msg(Response::OK);
 }
 
@@ -176,4 +177,40 @@ std::vector<std::shared_ptr<Date>> System::get_holidays_between(Date d1, Date d2
         }
     }
     return out;
+}
+
+std::vector<WeekDays> System::get_holidays_between_mod7(Date d1, Date d2)
+{
+    std::vector<WeekDays> out;
+    for (auto& d : holidays_) {
+        if (d1 <= *d && *d <= d2) {
+            auto weekday = d->what_day();
+            if (std::find(out.begin(), out.end(), weekday) == out.end())
+                out.push_back(weekday);
+        }
+    }
+    return out;
+}
+
+std::vector<int> System::get_holidays_between_mod30(Date d1, Date d2)
+{
+    std::vector<int> out;
+    for (auto& d : holidays_) {
+        if (d1 <= *d && *d <= d2) {
+            int day = d->get_day();
+            if (std::find(out.begin(), out.end(), day) == out.end())
+                out.push_back(day);
+        }
+    }
+    return out;
+}
+
+bool System::is_holiday_between(Date d1, Date d2)
+{
+    for (auto& d : holidays_) {
+        if (d1 <= *d && *d <= d2) {
+            return true;
+        }
+    }
+    return false;
 }

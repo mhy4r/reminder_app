@@ -33,10 +33,10 @@ void Calendar::add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector
         Date date = event->get_date(), f_date = event->get_finish_date();
         int offset = (int)day - (int)date.what_day();
         if (offset != 0) {
-            if(offset < 0) offset += 7;
+            if(offset < 0) offset += event->get_step();
             date.add_days(offset);
         }
-        if (Pevent_over_lap_check(date, f_date, interval, 7))   
+        if (Pevent_over_lap_check(date, f_date, interval, event->get_step()))   
             throw Status::over_lap();
         if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
             holiday_caught = true;
@@ -53,10 +53,10 @@ void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector
     Date date = event->get_date(), f_date = event->get_finish_date();
     int offset = day - date.get_day();
     if (offset != 0) {
-        if(offset < 0) offset += 30;
+        if(offset < 0) offset += event->get_step();
         date.add_days(offset);
     }
-    if (Pevent_over_lap_check(date, f_date, event->get_interval(), 30))
+    if (Pevent_over_lap_check(date, f_date, event->get_interval(), event->get_step()))
         throw Status::holiday_error();
     if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
         holiday_caught = true;
@@ -83,14 +83,63 @@ void Calendar::delete_task(int id)
     throw Status::not_found();
 }
 
-void Calendar::report()
+void Calendar::report(Date s_date, Date f_date, Mode mode)
 {
-    
+    std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> temp;
+    gather_occurence_all_between(s_date, f_date, temp, mode);
+    for (auto& [date, todo] : temp) {
+        sort(todo);
+        dispatch(date, todo);
+    }
 }
 
-bool Calendar::over_lap_check(Date date, std::pair<int,int> event_interval)
+void Calendar::sort(std::vector<std::shared_ptr<Cln_obj>> &todo)
+{
+    std::sort(todo.begin(), todo.end(), [&] (std::shared_ptr<Cln_obj>& a, std::shared_ptr<Cln_obj>& b) {
+        int ha = a->get_start_hour();
+        int hb = b->get_start_hour();
+        if (ha != hb)   return ha < hb;
+
+        int pa = mode_priority(a->what());
+        int pb = mode_priority(b->what());
+        if (pa != pb)   return pa < pb;
+
+        return a->get_id() < b->get_id();
+    });
+}
+
+void Calendar::dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>> &todo)
+{
+    for (auto& obj : todo)
+        obj->report_on(date);
+}
+
+void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp)
+{
+    while (d1 <= d2) {
+        if (obj->is_on_day(d1)) {
+            temp[d1].push_back(obj);
+        }
+        // performance wise might add a step field and make day go by step
+        ++d1;
+    }
+}
+
+void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode)
+{
+    for (auto& obj : data_) {
+        if (obj->what() == mode) {
+            Date d = std::max(obj->get_date(), d1);
+            Date last = std::min(obj->get_finish_date(), d2);
+            gather_occurence_between(d, last, obj, temp);
+        }
+    }
+}
+
+bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval)
 {
     for (auto obj : data_) {
+        // i think i'll change this
         if (auto ev = std::dynamic_pointer_cast<Event>(obj)) {
             if (ev->get_date() == date) {
                 auto interval = ev->get_interval();
@@ -113,3 +162,11 @@ bool Calendar::Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int>
     return false;
 }
 
+inline int mode_priority(Mode m) {
+    switch (m) {
+      case Mode::periodic_event: return 0;
+      case Mode::event: return 1;
+      case Mode::task: return 2;
+    }
+    return 3;
+}

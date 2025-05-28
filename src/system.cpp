@@ -81,7 +81,7 @@ void System::report(std::string s_date, std::string f_date, std::string mode)
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
-    logged_in_->report(Date(s_date), Date(f_date, )) 
+    logged_in_->report(Date(s_date), Date(f_date), Mode_conv.from_string(mode));
 }
 
 bool System::is_dup_username(std::string username)

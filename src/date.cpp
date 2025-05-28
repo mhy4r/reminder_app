@@ -26,7 +26,7 @@ Date::Date(std::string date)
     int day, month, year;
     char sep1, sep2;
 
-    if (!(iss >> day >> sep1 >> month >> sep2 >> year) || sep1 != '/' || sep2 != '/' || !is_valid(day, month, year)) {
+    if (!(iss >> day >> sep1 >> month >> sep2 >> year) || sep1 != DATE_SPLITOR || sep2 != DATE_SPLITOR || !is_valid(day, month, year)) {
         throw Status::bad_request();
     }
     day_ = day;
@@ -80,4 +80,9 @@ Date& Date::add_days(int n)
 WeekDays Date::what_day()
 {
     return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + DEFAULT_DATE_MOD7) % 7);
+}
+
+std::string Date::print_date()
+{
+    return (std::to_string(year_) + DATE_SPLITOR + std::to_string(month_) + DATE_SPLITOR + std::to_string(day_));
 }

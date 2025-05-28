@@ -50,5 +50,5 @@ void User::delete_task(int id)
 
 void User::report(Date s_date, Date f_date, Mode mode)
 {
-    calendar_.report();
+    calendar_.report(s_date, f_date, mode);
 }

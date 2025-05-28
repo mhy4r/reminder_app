@@ -6,6 +6,7 @@
 #include <unordered_map>
 
 inline const int DEFAULT_DATE_MOD7 = 6;
+inline const char DATE_SPLITOR = '/';
 
 namespace Response {
     inline const std::string OK = "OK";

@@ -5,6 +5,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include <map>
 #include "date.hpp"
 #include "event.hpp"
 #include "periodicEvent.hpp"
@@ -19,11 +20,17 @@ class Calendar {
         void add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int>& holidays, int day);
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
-        void report();
+        void report(Date s_date, Date f_date, Mode mode);
     private:
+        void sort(std::vector<std::shared_ptr<Cln_obj>>& todo);
+        void dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>>& todo);
+        void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp);
+        void gather_occurence_all_between(Date d1, Date d2,std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode);
         bool over_lap_check(Date date, std::pair<int,int> interval);
         bool Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step);
         std::vector<std::shared_ptr<Cln_obj>> data_;
 };
+
+inline int mode_priority(Mode m);
 
 #endif //CALENDAR_HPP

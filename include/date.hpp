@@ -33,7 +33,7 @@ class Date {
         Date& operator ++();
         Date& add_days(int n);
         WeekDays what_day();
-
+        std::string print_date();
 
         int get_day() const { return day_;}
         int get_month() const { return month_;}

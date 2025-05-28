@@ -6,40 +6,21 @@
 #include <vector>
 #include <sstream>
 #include "exception.hpp"
+#include "utils.hpp"
 
 enum class WeekDays {
     Saturday = 0, Sunday = 1, Monday = 2, Tuesday = 3, Wednesday = 4, Thursday = 5, Friday = 6
 };
 
-inline WeekDays stringToType(const std::string& s) {
-    static const std::unordered_map<std::string, WeekDays> m = {
-        {"Saturday", WeekDays::Saturday},
-        {"Sunday", WeekDays::Sunday},
-        {"Monday", WeekDays::Monday},
-        {"Tuesday", WeekDays::Tuesday},
-        {"Wednesday", WeekDays::Wednesday},
-        {"Thursday", WeekDays::Thursday},
-        {"Friday", WeekDays::Friday}
-    };
-    auto it = m.find(s);
-    if (it == m.end()) {
-        throw Status::bad_request();
-    }
-    return it->second;
-}
-
-inline std::string typeToString(WeekDays d) {
-    switch (d) {
-        case WeekDays::Saturday:    return "Saturday";
-        case WeekDays::Sunday:      return "Sunday";
-        case WeekDays::Monday:      return "Monday";
-        case WeekDays::Tuesday:     return "Tuesday";
-        case WeekDays::Wednesday:   return "Wednesday";
-        case WeekDays::Thursday:    return "Thursday";
-        case WeekDays::Friday:      return "Friday";
-        default:                    return "INVALID";
-    }
-}
+static const Enum_converter<WeekDays> Weekday_conv ({
+    {"Saturday", WeekDays::Saturday},
+    {"Sunday", WeekDays::Sunday},
+    {"Monday", WeekDays::Monday},
+    {"Tuesday", WeekDays::Tuesday},
+    {"Wednesday", WeekDays::Wednesday},
+    {"Thursday", WeekDays::Thursday},
+    {"Friday", WeekDays::Friday}
+});
 
 class Date {
     public:

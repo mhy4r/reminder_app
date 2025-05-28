@@ -76,6 +76,14 @@ void System::handle_new_PMevent(std::string s_date, std::string f_date, std::str
     print_msg(Response::OK);
 }
 
+void System::report(std::string s_date, std::string f_date, std::string mode)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    logged_in_->report(Date(s_date), Date(f_date, )) 
+}
+
 bool System::is_dup_username(std::string username)
 {
     auto it = std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> a) {

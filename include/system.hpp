@@ -28,6 +28,8 @@ class System {
         void delete_task(std::string id);
         void edit_task(std::string id);
 
+        void report(std::string s_date, std::string f_date, std::string mode);
+
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);

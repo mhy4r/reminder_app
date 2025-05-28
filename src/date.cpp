@@ -15,7 +15,7 @@ std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string> days)
     std::vector<WeekDays> out;
     out.resize(days.size());
     for (auto& d : days) {
-        out.push_back(stringToType(d));
+        out.push_back(Weekday_conv.from_string(d));
     }
     return out;
 }

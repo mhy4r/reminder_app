@@ -84,7 +84,9 @@ void Calendar::delete_task(int id)
 }
 
 void Calendar::report()
-{}
+{
+    
+}
 
 bool Calendar::over_lap_check(Date date, std::pair<int,int> event_interval)
 {

@@ -9,6 +9,7 @@ class Task : public Cln_obj
 {
     public:
         Task(int id, std::string title, std::string description, int time, Date date);
+        Mode what() {return Mode::task;}
     private:
         int time_;
 };

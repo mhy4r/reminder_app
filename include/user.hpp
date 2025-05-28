@@ -19,7 +19,7 @@ class User {
         void create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<int>& holidays, int day);
         void create_task(Date date, int time, std::string title, std::string description);
         void delete_task(int id);
-        void report();
+        void report(Date s_date, Date f_date, Mode mode);
     private:
         int ts_id;
         int ev_id;

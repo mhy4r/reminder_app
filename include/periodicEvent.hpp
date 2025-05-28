@@ -11,6 +11,7 @@ class Pevent : public Event
         Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date);
         virtual bool is_on_day(Date date) = 0;
         Date get_finish_date() {return finish_date_;}
+        Mode what() {return Mode::periodic_event;}
     protected:
         Date finish_date_;
     private:

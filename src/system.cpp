@@ -46,6 +46,15 @@ void System::delete_task(std::string id)
     logged_in_->delete_task(std::stoi(id));
 }
 
+void System::edit_task(std::string id, std::string date, std::string time, std::string title, std::string description)
+{
+    if (logged_in_ == nullptr) {
+        throw Status::permission_denied();
+    }
+    
+    // logged_in_->edit_task()
+}
+
 void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description)
 {
     if (logged_in_ == nullptr) {

@@ -20,6 +20,7 @@ class Calendar {
         void add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int>& holidays, int day);
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
+        void edit_task(int id, Date date, int time, std::string title, std::string description);
         void report(Date s_date, Date f_date, Mode mode);
     private:
         void sort(std::vector<std::shared_ptr<Cln_obj>>& todo);

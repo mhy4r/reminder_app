@@ -121,7 +121,7 @@ void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_ob
             temp[d1].push_back(obj);
         }
         // performance wise might add a step field and make day go by step
-        d1.add_days(obj->get_step());
+        d1.add_days(1);
     }
 }
 

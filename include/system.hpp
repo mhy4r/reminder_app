@@ -26,6 +26,9 @@ class System {
         friend class Login;
         friend class Logout;
         friend class Create_event;
+        friend class Create_PDevent;
+        friend class Create_PWevent;
+        friend class Create_PMevent;
         friend class Create_task;
     private:
         void read_csv(std::ifstream& csv);
@@ -36,7 +39,7 @@ class System {
         void handle_new_task(std::string date, std::string time, std::string title, std::string description);
 
         void delete_task(std::string id);
-        void edit_task(std::string id);
+        void edit_task(std::string id, std::string date, std::string time, std::string title, std::string description);
 
         void report(std::string s_date, std::string f_date, std::string mode);
 

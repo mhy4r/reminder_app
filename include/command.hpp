@@ -91,21 +91,23 @@ class Create_Pevent : public Command {
     public:
         Create_Pevent(System& sys);
         void execute(const std::vector<std::string> &tokens) override;
+    private:
+        std::unordered_map<std::string, cmd_factory> registry_;
 };
 
-class Create_PDevent : public Create_Pevent {
+class Create_PDevent : public Command {
     public:
         Create_PDevent(System& sys);
         void execute(const std::vector<std::string> &tokens) override;
 };
 
-class Create_PWevent : public Create_Pevent {
+class Create_PWevent : public Command {
     public:
         Create_PWevent(System& sys);
         void execute(const std::vector<std::string> &tokens) override;
 };
 
-class Create_PMevent : public Create_Pevent {
+class Create_PMevent : public Command {
     public:
         Create_PMevent(System& sys);
         void execute(const std::vector<std::string> &tokens) override;

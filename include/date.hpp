@@ -12,21 +12,15 @@ enum class WeekDays {
     Saturday = 0, Sunday = 1, Monday = 2, Tuesday = 3, Wednesday = 4, Thursday = 5, Friday = 6
 };
 
-static const Enum_converter<WeekDays> Weekday_conv ({
-    {"Saturday", WeekDays::Saturday},
-    {"Sunday", WeekDays::Sunday},
-    {"Monday", WeekDays::Monday},
-    {"Tuesday", WeekDays::Tuesday},
-    {"Wednesday", WeekDays::Wednesday},
-    {"Thursday", WeekDays::Thursday},
-    {"Friday", WeekDays::Friday}
-});
+extern const Enum_converter<WeekDays> Weekday_conv;
+
 
 class Date {
     public:
         Date(int day, int month, int year) : day_(day), month_(month), year_(year) {}
         Date(std::string day, std::string month, std::string year) { Date(std::stoi(day), std::stoi(month), (std::stoi(year))); }
         Date(std::string date);
+        Date() : Date(1, 1, 1404){}
         bool operator < (const Date& d) const;
         bool operator <= (const Date& d) const;
         bool operator == (const Date &a) const;

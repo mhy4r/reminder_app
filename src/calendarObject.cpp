@@ -1,5 +1,11 @@
 #include "calendarObject.hpp"
 
+const Enum_converter<Mode> Mode_conv({
+    {"event", Mode::event},
+    {"periodic_event", Mode::periodic_event},
+    {"task", Mode::task},
+});
+
 Cln_obj::Cln_obj(int id, std::string title, std::string description, Date date, Date finish_date, int time)
 : id_(id), title_(title), description_(description), date_(date), finish_date_(finish_date)
 {

@@ -121,14 +121,14 @@ void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_ob
             temp[d1].push_back(obj);
         }
         // performance wise might add a step field and make day go by step
-        ++d1;
+        d1.add_days(obj->get_step());
     }
 }
 
 void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode)
 {
     for (auto& obj : data_) {
-        if (obj->what() == mode) {
+        if (obj->what() == mode || mode == Mode::anymode) {
             Date d = std::max(obj->get_date(), d1);
             Date last = std::min(obj->get_finish_date(), d2);
             gather_occurence_between(d, last, obj, temp);

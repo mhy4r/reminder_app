@@ -14,9 +14,19 @@
 #include "constants.hpp"
 #include "calendar.hpp"
 #include "exception.hpp"
+#include "command.hpp"
+
+class Command;
 
 class System {
     public:
+        friend class Report;
+        friend class Delete_task;
+        friend class Signup;
+        friend class Login;
+        friend class Logout;
+        friend class Create_event;
+        friend class Create_task;
     private:
         void read_csv(std::ifstream& csv);
         void handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description);

@@ -81,7 +81,11 @@ void System::report(std::string s_date, std::string f_date, std::string mode)
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
-    logged_in_->report(Date(s_date), Date(f_date), Mode_conv.from_string(mode));
+    Date s;
+    Mode m = Mode::anymode;
+    if (!s_date.empty()) {s = Date(s_date);} 
+    if (!mode.empty()) {m = Mode_conv.from_string(mode);} 
+    logged_in_->report(s, Date(f_date), m);
 }
 
 bool System::is_dup_username(std::string username)
@@ -140,6 +144,10 @@ void System::logout()
     }
 }
 
+void System::command_handler(std::vector<std::string> tokens)
+{
+}
+
 std::vector<std::string> System::split_commas(const std::string& line) {
     std::vector<std::string> tokens;
     std::istringstream iss(line);
@@ -160,12 +168,12 @@ void System::run()
 {
     // error handling and translation will be done here
 
-    // std::string line;
-    // while(std::getline(std::cin, line)) {
-    //     auto tokens = tokenize(line);
-    //     command_handler(tokens);
-    //      //handle exception
-    // }
+    std::string line;
+    while(std::getline(std::cin, line)) {
+        auto tokens = tokenize(line);
+        command_handler(tokens);
+         //handle exception
+    }
 }
 
 bool System::is_holiday(Date &date)

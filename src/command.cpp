@@ -1,1 +1,187 @@
 #include "command.hpp"
+
+Command_router::Command_router(System &sys) : Command(sys) {}
+
+void Command_router::execute(const std::vector<std::string> &tokens)
+{
+    auto verb = tokens.begin();
+    auto func = registry_.find(*verb);
+    if (func == registry_.end())    throw Status::not_found();
+    if (*(tokens.begin() + 1) != "?" || tokens.size() <= 2)   throw Status::bad_request();
+    func->second()->execute({tokens.begin() + 2, tokens.end()});
+}
+
+Get::Get(System& sys) : Command_router(sys)
+{
+    registry_["report"] = [&] () {return std::make_unique<Report>(sys);};
+}
+
+Post::Post(System& sys) : Command_router(sys)
+{
+    registry_["signup"] = [&] () {return std::make_unique<Signup>(sys);};
+    registry_["login"] = [&] () {return std::make_unique<Login>(sys);};
+    registry_["logout"] = [&] () {return std::make_unique<Logout>(sys);};
+    registry_["event"] = [&] () {return std::make_unique<Create_event>(sys);};
+    registry_["periodic_event"] = [&] () {return std::make_unique<Create_Pevent>(sys);};
+    registry_["task"] = [&] () {return std::make_unique<Create_task>(sys);};
+}
+
+Put::Put(System& sys) : Command_router(sys)
+{
+    // valid_commands_ = {"task"};
+}
+
+Delete::Delete(System& sys) : Command_router(sys)
+{
+    registry_["task"] = [&] () {return std::make_unique<Delete_task>(sys);};
+}
+
+std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys)
+{
+    std::vector<std::string> out;
+    std::vector<std::string> brr;
+    for (auto req_it = req_keys.begin(); req_it < req_keys.end(); ++req_it) {
+        auto it = std::find(args.begin(), args.end() , *req_it);
+        if (++it >= args.end())
+            throw Status::bad_request();
+        out.push_back(*it);
+    }
+
+    for (auto opt_it = opt_keys.begin(); opt_it < opt_keys.end(); ++opt_it) {
+        auto it = std::find(args.begin(), args.end() , *opt_it);
+        (++it >= args.end()) ? (out.push_back("")) : (out.push_back(*it));
+    }
+    return out;
+}
+
+Report::Report(System& sys) : Command (sys)
+{
+    req_ = {"to"};
+    opt_ = {"from", "type"};
+}
+
+Delete_task::Delete_task(System &sys) : Command(sys)
+{
+    req_ = {"task_id"};
+    opt_ = {};
+}
+
+Signup::Signup(System &sys) : Command(sys)
+{
+    req_ = {"username", "password"};
+    opt_ = {};
+}
+
+Login::Login(System &sys) : Command(sys)
+{
+    req_ = {"username", "password"};
+    opt_ = {};
+}
+
+Logout::Logout(System &sys) : Command(sys)
+{
+    req_ = {};
+    opt_ = {};
+}
+
+Create_event::Create_event(System &sys) : Command(sys)
+{
+    req_ = {"date", "start_time", "duration", "title"};
+    opt_ = {"description"};
+}
+
+Create_task::Create_task(System &sys) : Command(sys)
+{
+    req_ = {"date", "time", "title"};
+    opt_ = {"description"};
+}
+
+Create_Pevent::Create_Pevent(System &sys) : Command(sys)
+{
+    req_ = {"type"};
+    opt_ = {};
+}
+
+Create_PDevent::Create_PDevent(System &sys) : Create_Pevent(sys)
+{
+    req_ = {"start_date", "end_date", "start_time", "duration", "title"};
+    opt_ = {"description"};
+}
+
+Create_PWevent::Create_PWevent(System &sys) : Create_Pevent(sys)
+{
+    req_ = {"start_date", "end_date", "start_time", "duration", "title", "week_days"};
+    opt_ = {"description"};
+}
+
+Create_PMevent::Create_PMevent(System &sys) : Create_Pevent(sys)
+{
+    req_ = {"start_date", "end_date", "start_time", "duration", "title", "day"};
+    opt_ = {"description"};
+}
+
+void Report::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.report(tokens[1], tokens[0], tokens[2]);
+}
+
+void Delete_task::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.delete_task(tokens[0]);
+}
+
+void Signup::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.sign_up(tokens[0], tokens[1]);
+}
+
+void Login::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.log_in(tokens[0], tokens[1]);
+}
+
+void Logout::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.logout();
+}
+
+void Create_event::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.handle_new_event(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]);
+}
+
+void Create_Pevent::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    // sys_.handle_new_event(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]);
+}
+
+void Create_PDevent::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    // sys_.handle_new_event(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]);
+}
+
+void Create_PWevent::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    // sys_.handle_new_event(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]);
+}
+
+void Create_PMevent::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    // sys_.handle_new_event(tokens[0], tokens[1], tokens[2], tokens[3], tokens[4]);
+}
+
+void Create_task::execute(const std::vector<std::string> &tokens)
+{
+    auto extracted = find_by_keys(tokens, req_, opt_);
+    sys_.handle_new_task(tokens[0], tokens[1], tokens[2], tokens[3]);
+}

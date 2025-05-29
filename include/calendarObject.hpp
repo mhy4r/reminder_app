@@ -5,14 +5,10 @@
 #include "date.hpp"
 
 enum class Mode {
-    event, periodic_event, task
+    event, periodic_event, task, anymode
 };
 
-static const Enum_converter<Mode> Mode_conv({
-    {"event", Mode::event},
-    {"periodic_event", Mode::periodic_event},
-    {"task", Mode::task},
-});
+extern const Enum_converter<Mode> Mode_conv;
 
 class Cln_obj {
     public:

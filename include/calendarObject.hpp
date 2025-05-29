@@ -12,12 +12,16 @@ extern const Enum_converter<Mode> Mode_conv;
 
 class Cln_obj {
     public:
-        Cln_obj(int id, std::string title, std::string description, Date date, Date finish_date, int time);
+        Cln_obj(int id, std::string title, std::string description, Date date, Date finish_date, int time, std::vector<bool> given_opt);
         int get_id() {return id_;}
         Date get_date() {return date_;}
         Date get_finish_date() {return finish_date_;}
         int get_start_hour() {return time_;}
         int get_step() {return step_;}
+        void set_date(Date& date) {date_ = date;}
+        void set_time(int& time) {time_ = time;}
+        void set_title(std::string& title) {title_ = title;}
+        void set_description(std::string& description) {description_ = description;}
         virtual void report_on(Date date) = 0;
         virtual bool is_on_day(Date date) = 0;
         virtual Mode what() = 0;
@@ -29,6 +33,7 @@ class Cln_obj {
         std::string title_;
         std::string description_;
         int step_;
+        std::vector<bool> given_opt_;
     private:
         int id_;
 };

@@ -13,16 +13,16 @@
 
 class Calendar {
     public:
-        // Calendar() {}
         void add_new_event(std::shared_ptr<Event> event, bool is_holiday);
         void add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist);
         void add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector<WeekDays>& holidays, const std::vector<WeekDays> &week_days);
         void add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int>& holidays, int day);
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
-        void edit_task(int id, Date date, int time, std::string title, std::string description);
+        void edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(Date s_date, Date f_date, Mode mode);
     private:
+        std::vector<std::shared_ptr<Cln_obj>>::iterator find_task_it(int id);
         void sort(std::vector<std::shared_ptr<Cln_obj>>& todo);
         void dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>>& todo);
         void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp);

@@ -1,7 +1,14 @@
 #include "system.hpp"
 
-void System::read_csv(std::ifstream& csv)
+System::System()  : get_router_   (std::make_unique<Get>(*this)),
+    post_router_  (std::make_unique<Post>(*this)),
+    put_router_   (std::make_unique<Put>(*this)),
+    delete_router_(std::make_unique<Delete>(*this))
+{}
+
+void System::read_csv(const std::string& data)
 {
+    std::ifstream csv(data);
     std::string line;
     std::getline(csv, line);
 
@@ -17,25 +24,23 @@ void System::read_csv(std::ifstream& csv)
     }
 }
 
-void System::handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description)
+void System::handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt)
 {
     // wrap these 3 lines in a function
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     Date the_date(date);
-    logged_in_->create_event(the_date, std::stoi(s_time), std::stoi(dur), title, description, is_holiday(the_date));
-    print_msg(Response::OK);
+    logged_in_->create_event(the_date, std::stoi(s_time), std::stoi(dur), title, description, is_holiday(the_date), given_opt);
 }
 
-void System::handle_new_task(std::string date, std::string time, std::string title, std::string description)
+void System::handle_new_task(std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     Date the_date(date);
-    logged_in_->create_task(the_date, std::stoi(time), title, description);
-    print_msg(Response::OK);
+    logged_in_->create_task(the_date, std::stoi(time), title, description, given_opt);
 }
 
 void System::delete_task(std::string id)
@@ -46,46 +51,43 @@ void System::delete_task(std::string id)
     logged_in_->delete_task(std::stoi(id));
 }
 
-void System::edit_task(std::string id, std::string date, std::string time, std::string title, std::string description)
+void System::edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     
-    // logged_in_->edit_task()
+    logged_in_->edit_task(std::stoi(id), Date(date), std::stoi(time), title, description, given_opt);
 }
 
-void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description)
+void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, is_holiday_between(start, finish));
-    print_msg(Response::OK);
+    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, is_holiday_between(start, finish), given_opt);
 }
 
-void System::handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days)
+void System::handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod7(start, finish), weekdays_enum_convertor(split_commas(week_days)));
-    print_msg(Response::OK);
+    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod7(start, finish), weekdays_enum_convertor(split_commas(week_days)), given_opt);
 }
 
-void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day)
+void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod30(start, finish), std::stoi(day));
-    print_msg(Response::OK);
+    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod30(start, finish), std::stoi(day), given_opt);
 }
 
-void System::report(std::string s_date, std::string f_date, std::string mode)
+void System::report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt)
 {
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
@@ -94,7 +96,7 @@ void System::report(std::string s_date, std::string f_date, std::string mode)
     Mode m = Mode::anymode;
     if (!s_date.empty()) {s = Date(s_date);} 
     if (!mode.empty()) {m = Mode_conv.from_string(mode);} 
-    logged_in_->report(s, Date(f_date), m);
+    logged_in_->report(s, Date(f_date), m, given_opt);
 }
 
 bool System::is_dup_username(std::string username)
@@ -117,7 +119,6 @@ void System::sign_up(std::string username, std::string password)
         std::shared_ptr<User> u = std::make_shared<User>(username, password);
         users_.push_back(u);
         logged_in_ = u;
-        print_msg(Response::OK);
     }
 }
 
@@ -137,7 +138,6 @@ void System::log_in(std::string username, std::string password)
         }
         else {
             logged_in_ = *user_it;
-            print_msg(Response::OK);
         }
     }
 }
@@ -146,7 +146,6 @@ void System::logout()
 {
     if (logged_in_ != nullptr) {
         logged_in_ = nullptr;
-        print_msg(Response::OK);
     }
     else {
         throw Status::permission_denied();
@@ -155,6 +154,17 @@ void System::logout()
 
 void System::command_handler(std::vector<std::string> tokens)
 {
+    if (!tokens.empty()) {
+        auto method = tokens[0];
+        std::vector<std::string> rest(tokens.begin() + 1, tokens.end());
+
+        if (method == "GET")    get_router_->execute(rest);
+        else if (method == "POST")  post_router_->execute(rest);
+        else if (method == "PUT")   put_router_->execute(rest);
+        else if (method == "DELETE")    delete_router_->execute(rest);
+        else throw Status::bad_request();
+        print_msg(Response::OK);
+    }
 }
 
 std::vector<std::string> System::split_commas(const std::string& line) {
@@ -175,13 +185,15 @@ std::vector<std::string> System::tokenize(const std::string& line) {
 
 void System::run()
 {
-    // error handling and translation will be done here
-
     std::string line;
     while(std::getline(std::cin, line)) {
         auto tokens = tokenize(line);
-        command_handler(tokens);
-         //handle exception
+        try {
+            command_handler(tokens);
+        }
+        catch(std::invalid_argument& ex) {
+            std::cout << ex.what() << std::endl;
+        }
     }
 }
 

@@ -23,11 +23,17 @@ bool is_valid(int day, int month, int year)
 std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string> days)
 {
     std::vector<WeekDays> out;
-    out.resize(days.size());
     for (auto& d : days) {
         out.push_back(Weekday_conv.from_string(d));
     }
     return out;
+}
+
+Date::Date(std::string day, std::string month, std::string year)
+{
+    day_ = std::stoi(day);
+    month_ = std::stoi(month);
+    year_ = std::stoi(year);
 }
 
 Date::Date(std::string date)
@@ -36,21 +42,19 @@ Date::Date(std::string date)
     int day, month, year;
     char sep1, sep2;
 
-    if (!(iss >> day >> sep1 >> month >> sep2 >> year) || sep1 != DATE_SPLITOR || sep2 != DATE_SPLITOR || !is_valid(day, month, year)) {
+    if (!(iss >> year >> sep1 >> month >> sep2 >> day) || sep1 != DATE_SPLITOR || sep2 != DATE_SPLITOR || !is_valid(day, month, year)) {
         throw Status::bad_request();
     }
     day_ = day;
     month_ = month;
     year_ = year;
-    // problem here
 }
 
 bool Date::operator<(const Date &d) const
 {
-    if (d.year_ > year_) return true;
-    if (d.month_ > month_) return true;
-    if (d.day_ > day_) return true;
-    return false;
+    if (year_ != d.year_) return year_  < d.year_;
+    if (month_ != d.month_) return month_ < d.month_;
+    return day_ < d.day_;
 }
 
 bool Date::operator==(const Date& a) const {

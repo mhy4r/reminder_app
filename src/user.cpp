@@ -9,34 +9,34 @@ User::User(std::string username, std::string password)
     ts_id = 0;
 }
 
-void User::create_event(Date date, int s_time, int dur, std::string title, std::string description, bool is_holiday)
+void User::create_event(Date date, int s_time, int dur, std::string title, std::string description, bool is_holiday, std::vector<bool> given_opt)
 {
-    std::shared_ptr<Event> ev = std::make_shared<Event> (++ev_id, title, description, s_time, dur, date);
+    std::shared_ptr<Event> ev = std::make_shared<Event> (++ev_id, title, description, s_time, dur, date, given_opt);
     calendar_.add_new_event(ev, is_holiday);
 }
 
-void User::create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, bool holiday_exist)
+void User::create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, bool holiday_exist, std::vector<bool> given_opt)
 {
-    std::shared_ptr<PDevent> ev = std::make_shared<PDevent> (++pev_id, title, description, s_time, dur, s_date, f_date);
+    std::shared_ptr<PDevent> ev = std::make_shared<PDevent> (++pev_id, title, description, s_time, dur, s_date, f_date, given_opt);
     calendar_.add_new_PDevent(ev, holiday_exist);
 }
 
-void User::create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<WeekDays> &holidays, const std::vector<WeekDays> &week_days)
+void User::create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<WeekDays> &holidays, const std::vector<WeekDays> &week_days, std::vector<bool> given_opt)
 {
     //if week_days has anything invalid or empty 
-    std::shared_ptr<PWevent> ev = std::make_shared<PWevent> (++pev_id, title, description, s_time, dur, s_date, f_date, week_days);
+    std::shared_ptr<PWevent> ev = std::make_shared<PWevent> (++pev_id, title, description, s_time, dur, s_date, f_date, week_days, given_opt);
     calendar_.add_new_PWevent(ev, holidays, week_days);
 }
 
-void User::create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<int> &holidays, int day)
+void User::create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<int> &holidays, int day, std::vector<bool> given_opt)
 {
-    std::shared_ptr<PMevent> ev = std::make_shared<PMevent> (++pev_id, title, description, s_time, dur, s_date, f_date, day);
+    std::shared_ptr<PMevent> ev = std::make_shared<PMevent> (++pev_id, title, description, s_time, dur, s_date, f_date, day, given_opt);
     calendar_.add_new_PMevent(ev, holidays, day);
 }
 
-void User::create_task(Date date, int time, std::string title, std::string description)
+void User::create_task(Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
 {
-    std::shared_ptr<Task> ts = std::make_shared<Task> (++ev_id, title, description, time, date);
+    std::shared_ptr<Task> ts = std::make_shared<Task> (++ts_id, title, description, time, date, given_opt);
     calendar_.add_new_task(ts);
 }
 
@@ -48,7 +48,15 @@ void User::delete_task(int id)
     calendar_.delete_task(id);
 }
 
-void User::report(Date s_date, Date f_date, Mode mode)
+void User::edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
 {
-    calendar_.report(s_date, f_date, mode);
+    if (id > ts_id) {
+        throw Status::not_found();
+    }
+    calendar_.edit_task(id, date, time, title, description, given_opt);
+}
+
+void User::report(Date s_date, Date f_date, Mode mode, std::vector<bool> given_opt)
+{
+    calendar_.report(s_date, f_date, mode/*, given_opt*/);
 }

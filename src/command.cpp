@@ -7,7 +7,7 @@ void Command_router::execute(const std::vector<std::string> &tokens)
     auto verb = tokens.begin();
     auto func = registry_.find(*verb);
     if (func == registry_.end())    throw Status::not_found();
-    if (*(tokens.begin() + 1) != "?" || tokens.size() <= 2)   throw Status::bad_request();
+    if (*(tokens.begin() + 1) != "?" || tokens.size() < 2)   throw Status::bad_request();
     func->second()->execute({tokens.begin() + 2, tokens.end()});
 }
 
@@ -36,7 +36,7 @@ Delete::Delete(System& sys) : Command_router(sys)
     registry_["task"] = [&] () {return std::make_unique<Delete_task>(sys);};
 }
 
-std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys)
+std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys, std::vector<bool>& given_opt)
 {
     std::vector<std::string> out;
     for (auto req_it = req_keys.begin(); req_it < req_keys.end(); ++req_it) {
@@ -48,7 +48,14 @@ std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std:
 
     for (auto opt_it = opt_keys.begin(); opt_it < opt_keys.end(); ++opt_it) {
         auto it = std::find(args.begin(), args.end() , *opt_it);
-        (++it >= args.end()) ? (out.push_back("")) : (out.push_back(*it));
+        if (++it < args.end()){
+            out.push_back(*it);
+            given_opt.push_back(true);
+        }
+        else {
+            out.push_back("");
+            given_opt.push_back(false);
+        }
     }
     return out;
 }
@@ -57,6 +64,12 @@ Report::Report(System& sys) : Command (sys)
 {
     req_ = {"to"};
     opt_ = {"from", "type"};
+}
+
+Edit_task::Edit_task(System &sys) : Command (sys)
+{
+    req_ = {"task_id"};
+    opt_ = {"date", "time", "title", "description"};
 }
 
 Delete_task::Delete_task(System &sys) : Command(sys)
@@ -124,25 +137,36 @@ Create_PMevent::Create_PMevent(System &sys) : Command(sys)
 
 void Report::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.report(extracted[1], extracted[0], extracted[2]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.report(extracted[1], extracted[0], extracted[2], given_opt);
+}
+
+void Edit_task::execute(const std::vector<std::string> &tokens)
+{
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.edit_task(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], given_opt);
 }
 
 void Delete_task::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.delete_task(extracted[0]);
 }
 
 void Signup::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.sign_up(extracted[0], extracted[1]);
 }
 
 void Login::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.log_in(extracted[0], extracted[1]);
 }
 
@@ -153,13 +177,15 @@ void Logout::execute(const std::vector<std::string> &tokens)
 
 void Create_event::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.handle_new_event(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.handle_new_event(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], given_opt);
 }
 
 void Create_Pevent::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     auto func = registry_.find(extracted[0]);
     if (func == registry_.end())    throw Status::bad_request();
     func->second()->execute(tokens);
@@ -167,24 +193,28 @@ void Create_Pevent::execute(const std::vector<std::string> &tokens)
 
 void Create_PDevent::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.handle_new_PDevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[5]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.handle_new_PDevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[5], given_opt);
 }
 
 void Create_PWevent::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.handle_new_PWevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[6], extracted[5]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.handle_new_PWevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[6], extracted[5], given_opt);
 }
 
 void Create_PMevent::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.handle_new_PMevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[6], extracted[5]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.handle_new_PMevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[6], extracted[5], given_opt);
 }
 
 void Create_task::execute(const std::vector<std::string> &tokens)
 {
-    auto extracted = find_by_keys(tokens, req_, opt_);
-    sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3]);
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3], given_opt);
 }

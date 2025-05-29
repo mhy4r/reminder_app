@@ -9,15 +9,29 @@
 
 template<typename E>
 class Enum_converter {
-    public:
-        Enum_converter(std::initializer_list<std::pair<const std::string, E>> list);
-        E from_string(const std::string &s) const;
-        const std::string& to_string(E e) const;
+public:
+    Enum_converter(std::initializer_list<std::pair<const std::string, E>> list) {
+        for (auto &p : list) {
+            str2enum_[p.first] = p.second;
+            enum2str_[p.second] = p.first;
+        }
+    }
 
-    private:
-        std::unordered_map<std::string, E> str2enum_;
-        std::unordered_map<E, std::string> enum2str_;
+    E from_string(const std::string &s) const {
+        auto it = str2enum_.find(s);
+        if (it == str2enum_.end()) throw Status::bad_request();
+        return it->second;
+    }
+
+    const std::string& to_string(E e) const {
+        auto it = enum2str_.find(e);
+        if (it == enum2str_.end()) throw Status::bad_request();
+        return it->second;
+    }
+
+private:
+    std::unordered_map<std::string, E> str2enum_;
+    std::unordered_map<E, std::string> enum2str_;
 };
-
 
 #endif // UTILS_HPP

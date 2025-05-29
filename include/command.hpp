@@ -10,7 +10,6 @@
 #include "constants.hpp"
 #include "system.hpp"
 
-using cmd_factory = std::function<std::unique_ptr<Command>()>;
 class System;
 
 class Command {
@@ -22,6 +21,8 @@ class Command {
         std::vector<std::string> req_;
         std::vector<std::string> opt_;
 };
+
+using cmd_factory = std::function<std::unique_ptr<Command>()>;
 
 class Command_router : public Command {
     public:
@@ -54,6 +55,12 @@ class Delete : public Command_router {
 class Report : public Command {
     public:
         Report(System& sys);
+        void execute(const std::vector<std::string> &tokens) override;
+};
+
+class Edit_task : public Command {
+    public:
+        Edit_task(System& sys);
         void execute(const std::vector<std::string> &tokens) override;
 };
 
@@ -119,6 +126,6 @@ class Create_task : public Command {
         void execute(const std::vector<std::string> &tokens) override;
 };
 
-std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys);
+std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys, std::vector<bool>& given_opt);
 
 #endif // COMMAND_HPP

@@ -18,7 +18,7 @@ extern const Enum_converter<WeekDays> Weekday_conv;
 class Date {
     public:
         Date(int day, int month, int year) : day_(day), month_(month), year_(year) {}
-        Date(std::string day, std::string month, std::string year) { Date(std::stoi(day), std::stoi(month), (std::stoi(year))); }
+        Date(std::string day, std::string month, std::string year);
         Date(std::string date);
         Date() : Date(1, 1, 1404){}
         bool operator < (const Date& d) const;

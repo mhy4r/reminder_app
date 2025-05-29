@@ -8,7 +8,7 @@
 class Pevent : public Event
 {
     public:
-        Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date);
+        Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<bool> given_opt);
         Mode what() {return Mode::periodic_event;}
         void report_on(Date date) override;
     private:
@@ -17,7 +17,7 @@ class Pevent : public Event
 class PDevent : public Pevent
 {
     public:
-        PDevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date);
+        PDevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
     private:
 };
@@ -25,7 +25,7 @@ class PDevent : public Pevent
 class PWevent : public Pevent
 {
     public:
-        PWevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern);
+        PWevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
     private:
         std::vector<WeekDays> repeated_days_;
@@ -34,7 +34,7 @@ class PWevent : public Pevent
 class PMevent : public Pevent
 {
     public:
-        PMevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, int repeated_day);
+        PMevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, int repeated_day, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
     private:
         int repeated_day_;

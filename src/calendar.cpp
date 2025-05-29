@@ -72,13 +72,23 @@ void Calendar::add_new_task(std::shared_ptr<Task> task)
 
 void Calendar::delete_task(int id)
 {
-    for (auto it = data_.begin(); it < data_.end(); ++it) {
-        if (auto task = std::dynamic_pointer_cast<Task>(*it)) {
-            if (task->get_id() == id) {
-                data_.erase(it);
-                return;
-            }
-        }
+    auto it = find_task_it(id);
+    if (it != data_.end()) {
+        data_.erase(it);
+    }
+    else
+        throw Status::not_found();
+}
+
+void Calendar::edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
+{
+    auto it = find_task_it(id);
+    if (it != data_.end()) {
+        auto ts = *it;
+        if (given_opt[0]) ts->set_date(date);
+        if (given_opt[1]) ts->set_time(time);
+        if (given_opt[2]) ts->set_title(title);
+        if (given_opt[3]) ts->set_description(description);
     }
     throw Status::not_found();
 }
@@ -87,10 +97,24 @@ void Calendar::report(Date s_date, Date f_date, Mode mode)
 {
     std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> temp;
     gather_occurence_all_between(s_date, f_date, temp, mode);
+    if (temp.empty()) throw Status::empty();
     for (auto& [date, todo] : temp) {
         sort(todo);
         dispatch(date, todo);
     }
+}
+
+std::vector<std::shared_ptr<Cln_obj>>::iterator Calendar::find_task_it(int id)
+{
+    auto it = data_.begin();
+    for (; it < data_.end(); ++it) {
+        if (auto task = std::dynamic_pointer_cast<Task>(*it)) {
+            if (task->get_id() == id) {
+                break;
+            }
+        }
+    }
+    return it;
 }
 
 void Calendar::sort(std::vector<std::shared_ptr<Cln_obj>> &todo)
@@ -120,7 +144,6 @@ void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_ob
         if (obj->is_on_day(d1)) {
             temp[d1].push_back(obj);
         }
-        // performance wise might add a step field and make day go by step
         d1.add_days(1);
     }
 }
@@ -157,7 +180,7 @@ bool Calendar::Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int>
     while (date <= f_date) {
         if(over_lap_check(date, interval))    
             return true;
-        date.add_days(step);
+        date.add_days(1);
     }
     return false;
 }
@@ -167,6 +190,7 @@ inline int mode_priority(Mode m) {
       case Mode::periodic_event: return 0;
       case Mode::event: return 1;
       case Mode::task: return 2;
+      default: break;
     }
     return 3;
 }

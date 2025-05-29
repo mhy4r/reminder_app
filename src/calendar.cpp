@@ -2,13 +2,15 @@
 
 void Calendar::add_new_event(std::shared_ptr<Event> event, bool is_holiday)
 {
-    if (over_lap_check(event->get_date(), event->get_interval())) {
+    Date date = event->get_date();
+    auto interval = event->get_interval();
+    if (over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_)) {
         throw Status::over_lap();
     }
     if (is_holiday) {
         throw Status::holiday_error();
     }
-    data_.push_back(event);
+    events_.push_back(event);
 }
 
 void Calendar::add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist)
@@ -16,11 +18,11 @@ void Calendar::add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exis
     Date s_date = event->get_date(), f_date = event->get_finish_date();
     auto interval = event->get_interval();
     while (s_date <= f_date) {
-        if(over_lap_check(s_date, interval))    
+        if(over_lap_check(s_date, interval, events_) || over_lap_check(s_date, interval, pevents_))    
             throw Status::over_lap();
         ++s_date;
     }
-    data_.push_back(event);
+    pevents_.push_back(event);
     if (holiday_exist)
         throw Status::holiday_error();
 }
@@ -41,12 +43,11 @@ void Calendar::add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector
         if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
             holiday_caught = true;
     }
-    data_.push_back(event);
+    pevents_.push_back(event);
     if (holiday_caught)
         throw Status::holiday_error();
 }
 
-// a little dup code to be factored into small funcs
 void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int> &holidays, int day)
 {
     bool holiday_caught = false;
@@ -60,21 +61,21 @@ void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector
         throw Status::holiday_error();
     if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
         holiday_caught = true;
-    data_.push_back(event);
+    pevents_.push_back(event);
     if (holiday_caught)
         throw Status::holiday_error();
 }
 
 void Calendar::add_new_task(std::shared_ptr<Task> task)
 {
-    data_.push_back(task);
+    tasks_.push_back(task);
 }
 
 void Calendar::delete_task(int id)
 {
     auto it = find_task_it(id);
-    if (it != data_.end()) {
-        data_.erase(it);
+    if (it != tasks_.end()) {
+        tasks_.erase(it);
     }
     else
         throw Status::not_found();
@@ -83,7 +84,7 @@ void Calendar::delete_task(int id)
 void Calendar::edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     auto it = find_task_it(id);
-    if (it != data_.end()) {
+    if (it != tasks_.end()) {
         auto ts = *it;
         if (given_opt[0]) ts->set_date(date);
         if (given_opt[1]) ts->set_time(time);
@@ -96,7 +97,9 @@ void Calendar::edit_task(int id, Date date, int time, std::string title, std::st
 void Calendar::report(Date s_date, Date f_date, Mode mode)
 {
     std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> temp;
-    gather_occurence_all_between(s_date, f_date, temp, mode);
+    gather_occurence_all_between(s_date, f_date, temp, tasks_, mode);
+    gather_occurence_all_between(s_date, f_date, temp, events_, mode);
+    gather_occurence_all_between(s_date, f_date, temp, pevents_, mode);
     if (temp.empty()) throw Status::empty();
     for (auto& [date, todo] : temp) {
         sort(todo);
@@ -104,14 +107,12 @@ void Calendar::report(Date s_date, Date f_date, Mode mode)
     }
 }
 
-std::vector<std::shared_ptr<Cln_obj>>::iterator Calendar::find_task_it(int id)
+std::vector<std::shared_ptr<Task>>::iterator Calendar::find_task_it(int id)
 {
-    auto it = data_.begin();
-    for (; it < data_.end(); ++it) {
-        if (auto task = std::dynamic_pointer_cast<Task>(*it)) {
-            if (task->get_id() == id) {
-                break;
-            }
+    auto it = tasks_.begin();
+    for (; it < tasks_.end(); ++it) {
+        if ((*it)->get_id() == id) {
+            break;
         }
     }
     return it;
@@ -148,9 +149,10 @@ void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_ob
     }
 }
 
-void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode)
+template<typename T>
+void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode)
 {
-    for (auto& obj : data_) {
+    for (auto& obj : vec) {
         if (obj->what() == mode || mode == Mode::anymode) {
             Date d = std::max(obj->get_date(), d1);
             Date last = std::min(obj->get_finish_date(), d2);
@@ -159,16 +161,14 @@ void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std
     }
 }
 
-bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval)
+template<typename T>
+bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval, std::vector<std::shared_ptr<T>>& vec)
 {
-    for (auto obj : data_) {
-        // i think i'll change this
-        if (auto ev = std::dynamic_pointer_cast<Event>(obj)) {
-            if (ev->get_date() == date) {
-                auto interval = ev->get_interval();
-                if ((event_interval.first < interval.second) && (event_interval.second > interval.first)) {
-                    return true;
-                }
+    for (auto ev : vec) {
+        if (ev->get_date() == date) {
+            auto interval = ev->get_interval();
+            if ((event_interval.first < interval.second) && (event_interval.second > interval.first)) {
+                return true;
             }
         }
     }
@@ -178,7 +178,7 @@ bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval)
 bool Calendar::Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step)
 {
     while (date <= f_date) {
-        if(over_lap_check(date, interval))    
+        if(over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_))    
             return true;
         date.add_days(1);
     }

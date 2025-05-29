@@ -4,7 +4,7 @@ void Calendar::add_new_event(std::shared_ptr<Event> event, bool is_holiday)
 {
     Date date = event->get_date();
     auto interval = event->get_interval();
-    if (over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_)) {
+    if (over_lap_check_all(date, interval)) {
         throw Status::over_lap();
     }
     if (is_holiday) {
@@ -18,7 +18,7 @@ void Calendar::add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exis
     Date s_date = event->get_date(), f_date = event->get_finish_date();
     auto interval = event->get_interval();
     while (s_date <= f_date) {
-        if(over_lap_check(s_date, interval, events_) || over_lap_check(s_date, interval, pevents_))    
+        if(over_lap_check_all(s_date, interval))    
             throw Status::over_lap();
         ++s_date;
     }
@@ -38,7 +38,7 @@ void Calendar::add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector
             if(offset < 0) offset += event->get_step();
             date.add_days(offset);
         }
-        if (Pevent_over_lap_check(date, f_date, interval, event->get_step()))   
+        if (Pevent_over_lap_check(date, f_date, interval, 1))   
             throw Status::over_lap();
         if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
             holiday_caught = true;
@@ -91,7 +91,8 @@ void Calendar::edit_task(int id, Date date, int time, std::string title, std::st
         if (given_opt[2]) ts->set_title(title);
         if (given_opt[3]) ts->set_description(description);
     }
-    throw Status::not_found();
+    else
+        throw Status::not_found();
 }
 
 void Calendar::report(Date s_date, Date f_date, Mode mode)
@@ -167,6 +168,7 @@ bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval, std
     for (auto ev : vec) {
         if (ev->get_date() == date) {
             auto interval = ev->get_interval();
+            std::cout << interval.first << "---" <<interval.second << std::endl;
             if ((event_interval.first < interval.second) && (event_interval.second > interval.first)) {
                 return true;
             }
@@ -175,12 +177,17 @@ bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval, std
     return false;
 }
 
+bool Calendar::over_lap_check_all(Date date, std::pair<int, int> interval)
+{
+    return over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_);
+}
+
 bool Calendar::Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step)
 {
     while (date <= f_date) {
-        if(over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_))    
+        if(over_lap_check_all(date, interval))    
             return true;
-        date.add_days(1);
+        date.add_days(step);
     }
     return false;
 }

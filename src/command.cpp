@@ -172,6 +172,7 @@ void Login::execute(const std::vector<std::string> &tokens)
 
 void Logout::execute(const std::vector<std::string> &tokens)
 {
+    tokens;
     sys_.logout();
 }
 

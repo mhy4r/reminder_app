@@ -28,6 +28,7 @@ class Calendar {
         void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp);
         template<typename T> void gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode);
         template<typename T> bool over_lap_check(Date date, std::pair<int,int> interval, std::vector<std::shared_ptr<T>>& vec);
+        bool over_lap_check_all(Date date, std::pair<int,int> interval);
         bool Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step);
 
         std::vector<std::shared_ptr<Task>> tasks_;

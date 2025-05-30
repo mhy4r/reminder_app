@@ -5,36 +5,36 @@
 #include "constants.hpp"
 
 namespace Status {
-    using inArg = std::invalid_argument;
+    using in_arg = std::invalid_argument;
 
-    class empty : public inArg {
+    class empty : public in_arg {
         public:
-            empty() : inArg(Response::EMPTY) {}
+            empty() : in_arg(Response::EMPTY) {}
     };
 
-    class not_found : public inArg {
+    class not_found : public in_arg {
         public:
-            not_found() : inArg(Response::NOT_FOUND) {}
+            not_found() : in_arg(Response::NOT_FOUND) {}
     };
 
-    class bad_request : public inArg {
+    class bad_request : public in_arg {
         public:
-            bad_request() : inArg(Response::BAD_REQUEST) {}
+            bad_request() : in_arg(Response::BAD_REQUEST) {}
     };
 
-    class permission_denied : public inArg {
+    class permission_denied : public in_arg {
         public:
-            permission_denied() : inArg(Response::PERMISSION_DENIED) {}
+            permission_denied() : in_arg(Response::PERMISSION_DENIED) {}
     };
 
-    class over_lap : public inArg {
+    class over_lap : public in_arg {
         public:
-            over_lap() : inArg(Response::OVERLAP) {}
+            over_lap() : in_arg(Response::OVERLAP) {}
     };
 
-    class holiday_error : public inArg {
+    class holiday_error : public in_arg {
         public:
-            holiday_error() : inArg(Response::HOLIDAY_ERROR) {}
+            holiday_error() : in_arg(Response::HOLIDAY_ERROR) {}
     };
 }
 

@@ -8,7 +8,5 @@ Task::Task(int id, std::string title, std::string description, int time, Date da
 
 void Task::report_on(Date date)
 {
-    std::string desc = (given_opt_[0]) ? description_ : "";
-    std::cout << Mode_conv.to_string(what()) << " " << title_ << " on " << date.print_date() << " at " << get_start_hour()
-    << ": " << desc << std::endl;
+    base_report(std::cout, date, Mode_conv.to_string(what()), "at " + std::to_string(get_start_hour()), "");
 }

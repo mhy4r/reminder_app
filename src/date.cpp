@@ -1,27 +1,28 @@
 #include "date.hpp"
 
 const Enum_converter<WeekDays> Weekday_conv ({
-    {"Saturday", WeekDays::Saturday},
-    {"Sunday", WeekDays::Sunday},
-    {"Monday", WeekDays::Monday},
-    {"Tuesday", WeekDays::Tuesday},
-    {"Wednesday", WeekDays::Wednesday},
-    {"Thursday", WeekDays::Thursday},
-    {"Friday", WeekDays::Friday}
+    {Day_name::SAT, WeekDays::Saturday},
+    {Day_name::SUN, WeekDays::Sunday},
+    {Day_name::MON, WeekDays::Monday},
+    {Day_name::TUE, WeekDays::Tuesday},
+    {Day_name::WED, WeekDays::Wednesday},
+    {Day_name::THU, WeekDays::Thursday},
+    {Day_name::FRI, WeekDays::Friday}
 });
 
 int days_between(const Date& d1, const Date& d2)
 {
-    return 1 + std::abs(360 * (d1.get_year() - d2.get_year()) + 30 * (d1.get_month() - d2.get_month()) + d1.get_day() - d2.get_day());
+    return 1 + std::abs(DAYS_IN_YEAR * (d1.get_year() - d2.get_year()) + DAYS_IN_MONTH * (d1.get_month() - d2.get_month()) + d1.get_day() - d2.get_day());
 }
 
 bool is_valid(int day, int month, int year)
 {
-    return day > 0 && day < 31 && month > 0 && month < 13 && year >= 0;
+    return day > 0 && day <= DAYS_IN_MONTH && month > 0 && month <= MONTHS_IN_YEAR && year >= 0;
 }
 
 std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::string>& days)
 {
+    if (days.empty())   throw Status::bad_request();
     std::vector<WeekDays> out;
     for (auto& d : days) {
         out.push_back(Weekday_conv.from_string(d));
@@ -97,12 +98,12 @@ Date& Date::add_days(int n)
 {
     int day = day_, month = month_, year = year_;
     day += n;
-    if (day > 30) {
-        month += day / 30;
-        day %= 30;
-        if (month > 12) {
-            year += month / 12;
-            month %= 12;
+    if (day > DAYS_IN_MONTH) {
+        month += day / DAYS_IN_MONTH;
+        day %= DAYS_IN_MONTH;
+        if (month > MONTHS_IN_YEAR) {
+            year += month / MONTHS_IN_YEAR;
+            month %= MONTHS_IN_YEAR;
         }
     }
     day_ = day;
@@ -113,10 +114,10 @@ Date& Date::add_days(int n)
 
 WeekDays Date::what_day()
 {
-    return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + DEFAULT_DATE_MOD7 - 1) % 7);
+    return static_cast<WeekDays>((days_between(*this, DEFAULT_DATE) + DEFAULT_DATE_MOD7 - 1) % DAYS_IN_WEEK);
 }
 
-std::string Date::print_date()
+std::string Date::print_date() const
 {
     std::ostringstream oss;
     oss << year_ << DATE_SPLITOR << std::setw(2) << std::setfill('0') << month_ << DATE_SPLITOR << std::setw(2) << std::setfill('0') << day_;

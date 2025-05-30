@@ -23,7 +23,6 @@ void User::create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::st
 
 void User::create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, const std::vector<WeekDays> &week_days, std::vector<bool> given_opt)
 {
-    //if week_days has anything invalid or empty 
     std::shared_ptr<PWevent> ev = std::make_shared<PWevent> (++pev_id, title, description, s_time, dur, s_date, f_date, week_days, holidays, given_opt);
     calendar_.add_new_PWevent(ev, weekdays_enum_convertor(holidays), week_days);
 }

@@ -10,12 +10,11 @@ class Event : public Cln_obj
     public:
         Event(int id, std::string title, std::string description, int start_time, int duration, Date date, std::vector<bool> given_opt);
         std::pair<int,int> get_interval() {return {time_, time_ + duration_};}
-        Mode what() {return Mode::event;}
+        Mode what() const override {return Mode::event;}
         bool is_on_day(Date date) override {return date == date_;}
         void report_on(Date date) override;
     protected:
         int duration_;
-    private:
 };
 
 #endif //EVENT_HPP

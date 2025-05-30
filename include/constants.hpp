@@ -5,12 +5,30 @@
 #include <string>
 #include <unordered_map>
 
+inline const int DAYS_IN_WEEK = 7;
+inline const int DAYS_IN_MONTH = 30;
+inline const int DAYS_IN_YEAR = 360;
+inline const int MONTHS_IN_YEAR = 12;
 inline const int DEFAULT_DATE_MOD7 = 6;
 inline const char DATE_SPLITOR = '/';
+inline const char WEEKDAYS_DELIMITER = ',';
 inline const std::string QUESTION_MARK = "?";
 inline const std::string EVENT = "event";
 inline const std::string PERIODIC_EVENT = "periodic_event";
 inline const std::string TASK = "task";
+inline const std::string DAILY = "Daily";
+inline const std::string WEEKLY = "Weekly";
+inline const std::string MONTHLY = "Monthly";
+
+namespace Day_name {
+    inline const std::string SAT = "Saturday";
+    inline const std::string SUN = "Sunday";
+    inline const std::string MON = "Monday";
+    inline const std::string TUE = "Tuesday";
+    inline const std::string WED = "Wednesday";
+    inline const std::string THU = "Thursday";
+    inline const std::string FRI = "Friday";
+};
 
 namespace Response {
     inline const std::string OK = "OK";
@@ -32,6 +50,13 @@ namespace Verb {
     inline const std::string REPORT = "report";
 };
 
+namespace Method {
+    inline const std::string GET = "GET";
+    inline const std::string POST = "POST";
+    inline const std::string PUT = "PUT";
+    inline const std::string DELETE = "DELETE";
+};
+
 namespace Parameter {
     inline const std::string USERNAME = "username";
     inline const std::string PASSWORD = "password";
@@ -50,10 +75,5 @@ namespace Parameter {
     inline const std::string WEEKDAYS = "week_days";
     inline const std::string DAY = "day";
 };
-
-inline void print_msg (const std::string& msg)
-{
-    std::cout << msg << std::endl;
-}
 
 #endif //CONSTANTS_HPP

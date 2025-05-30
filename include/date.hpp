@@ -17,7 +17,6 @@ enum class WeekDays {
 
 extern const Enum_converter<WeekDays> Weekday_conv;
 
-
 class Date {
     public:
         Date(int day, int month, int year) : day_(day), month_(month), year_(year) {}
@@ -30,7 +29,7 @@ class Date {
         Date& operator ++();
         Date& add_days(int n);
         WeekDays what_day();
-        std::string print_date();
+        std::string print_date() const;
 
         int get_day() const { return day_;}
         int get_month() const { return month_;}
@@ -41,7 +40,7 @@ class Date {
         int year_;
 };
 
-const Date DEFAULT_DATE{1, 1, 1404};
+const Date DEFAULT_DATE;
 int days_between(const Date& d1, const Date& d2);
 bool is_valid(int day, int month, int year);
 std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::string>&);

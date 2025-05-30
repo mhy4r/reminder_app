@@ -4,7 +4,7 @@ std::vector<std::string> split_commas(const std::string& line) {
     std::vector<std::string> tokens;
     std::istringstream iss(line);
     std::string token;
-    while (std::getline(iss >> std::ws, token, ',')) {
+    while (std::getline(iss >> std::ws, token, WEEKDAYS_DELIMITER)) {
         tokens.push_back(token);
     }
     return tokens;

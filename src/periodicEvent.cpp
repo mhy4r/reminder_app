@@ -1,5 +1,11 @@
 #include "periodicEvent.hpp"
 
+const Enum_converter<Frequency> Frequency_conv({
+    {DAILY, Frequency::daily},
+    {WEEKLY, Frequency::weekly},
+    {MONTHLY, Frequency::monthly},
+});
+
 Pevent::Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Event(id, title, description, start_time, duration, s_date, given_opt), holys_(holidays)
 {
@@ -15,13 +21,13 @@ PDevent::PDevent(int id, std::string title, std::string description, int start_t
 PWevent::PWevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Pevent(id, title, description, start_time, duration, s_date, f_date, holidays, given_opt), repeated_days_(repeat_pattern)
 {
-    step_ = 7;
+    step_ = DAYS_IN_WEEK;
 }
 
 PMevent::PMevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, int repeated_day, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Pevent(id, title, description, start_time, duration, s_date, f_date, holidays, given_opt), repeated_day_(repeated_day)
 {
-    step_ = 30;
+    step_ = DAYS_IN_MONTH;
 }
 
 bool PDevent::is_on_day(Date date)
@@ -52,22 +58,8 @@ bool PMevent::is_on_day(Date date)
 
 void Pevent::report_on(Date date)
 {
-    std::string desc = (given_opt_[0]) ? description_ : "";
-    std::string typee;
-    switch (step_) {
-        case 1: 
-            typee = "Daily";
-            break;
-        case 7: 
-            typee = "Weekly";
-            break;
-        case 30: 
-            typee = "Monthly";
-            break;
-        default:    break;
-    }
-    std::cout << Mode_conv.to_string(what()) << " " << title_ << " on " << date.print_date() << " from " << get_start_hour()
-    << " for " << duration_ << " hours " << typee << ": " << desc<< std::endl;
+    std::string typee = Frequency_conv.to_string(get_frequency());
+    base_report(std::cout, date, Mode_conv.to_string(what()), "from " + std::to_string(get_start_hour()) + " for " + std::to_string(duration_) + " hours", " " + typee);
 }
 
 bool Pevent::is_holiday(Date date)

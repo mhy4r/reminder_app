@@ -39,4 +39,9 @@ private:
 std::vector<std::string> split_commas(const std::string& line);
 std::vector<std::string> tokenize(const std::string& line);
 
+inline void print_msg (std::ostream& out, const std::string& msg)
+{
+    out << msg << std::endl;
+}
+
 #endif // UTILS_HPP

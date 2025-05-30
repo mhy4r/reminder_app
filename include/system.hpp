@@ -45,7 +45,8 @@ class System {
         void handle_edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt);
 
-        void login_check();
+        void should_be_loggedin();
+        void not_should_be_loggedin();
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);

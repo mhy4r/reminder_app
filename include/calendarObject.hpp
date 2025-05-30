@@ -25,16 +25,17 @@ class Cln_obj {
         void update_given_opt(std::vector<bool> given_opt) {given_opt_ = given_opt;}
         virtual void report_on(Date date) = 0;
         virtual bool is_on_day(Date date) = 0;
-        virtual Mode what() = 0;
+        virtual Mode what() const = 0;
+        void base_report(std::ostream& out, const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const;
     protected:
+        int time_;
+        int step_;
         Date date_;
         Date finish_date_;
-        int time_;
+    private:
         std::string title_;
         std::string description_;
-        int step_;
         std::vector<bool> given_opt_;
-    private:
         int id_;
 };
 

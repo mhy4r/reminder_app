@@ -20,16 +20,17 @@ class Calendar {
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
-        void report(Date s_date, Date f_date, Mode mode);
+        void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
     private:
         std::vector<std::shared_ptr<Task>>::iterator find_task_it(int id);
         void sort(std::vector<std::shared_ptr<Cln_obj>>& todo);
         void dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>>& todo);
         void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp);
         template<typename T> void gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode);
+        void report_preprocess(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode);
         template<typename T> bool over_lap_check(Date date, std::pair<int,int> interval, std::vector<std::shared_ptr<T>>& vec);
-        bool over_lap_check_all(Date date, std::pair<int,int> interval);
-        bool Pevent_over_lap_check(Date date, Date f_date, std::pair<int, int> interval, int step);
+        bool over_lap_check_events(Date date, std::pair<int,int> interval);
+        bool over_lap_check_between(Date date, Date f_date, std::pair<int, int> interval, int step);
 
         std::vector<std::shared_ptr<Task>> tasks_;
         std::vector<std::shared_ptr<Event>> events_;

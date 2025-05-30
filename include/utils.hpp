@@ -1,7 +1,9 @@
 #ifndef UTILS_HPP
 #define UTILS_HPP
 
+#include <iterator>
 #include <string>
+#include <sstream>
 #include <vector>
 #include <unordered_map>
 #include <stdexcept>
@@ -33,5 +35,8 @@ private:
     std::unordered_map<std::string, E> str2enum_;
     std::unordered_map<E, std::string> enum2str_;
 };
+
+std::vector<std::string> split_commas(const std::string& line);
+std::vector<std::string> tokenize(const std::string& line);
 
 #endif // UTILS_HPP

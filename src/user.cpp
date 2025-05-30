@@ -56,7 +56,7 @@ void User::edit_task(int id, std::string date, std::string time, std::string tit
     calendar_.edit_task(id, date, time, title, description, given_opt);
 }
 
-void User::report(Date s_date, Date f_date, Mode mode, std::vector<bool> given_opt)
+void User::report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt)
 {
-    calendar_.report(s_date, f_date, mode/*, given_opt*/);
+    calendar_.report(s_date, f_date, mode, given_opt);
 }

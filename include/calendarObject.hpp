@@ -26,8 +26,6 @@ class Cln_obj {
         virtual void report_on(Date date) = 0;
         virtual bool is_on_day(Date date) = 0;
         virtual Mode what() = 0;
-        virtual ~Cln_obj() = default;
-        std::string get_title() {return title_;}
     protected:
         Date date_;
         Date finish_date_;

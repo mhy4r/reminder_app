@@ -41,32 +41,24 @@ class System {
         void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt);
         void handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt);
         void handle_new_task(std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
-
-        void delete_task(std::string id);
-        void edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
-
+        void handle_delete_task(std::string id);
+        void handle_edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt);
 
+        void login_check();
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);
         void logout();
         void command_handler(std::vector<std::string>);
-        std::vector<std::string> split_commas(const std::string& line);
-        std::vector<std::string> tokenize(const std::string& line);
 
         bool is_holiday(Date& date);
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
-        bool is_holiday_between(Date d1, Date d2);
 
         std::vector<std::shared_ptr<Date>> holidays_;
         std::vector<std::shared_ptr<User>> users_;
         std::shared_ptr<User> logged_in_;
-
-        std::unique_ptr<Command> get_router_;
-        std::unique_ptr<Command> post_router_;
-        std::unique_ptr<Command> put_router_;
-        std::unique_ptr<Command> delete_router_;
+        std::map<std::string, std::unique_ptr<Command>> cmd_map_;
 };
 
 #endif // SYSTEM_HPP

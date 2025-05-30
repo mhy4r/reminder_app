@@ -4,7 +4,7 @@ void Calendar::add_new_event(std::shared_ptr<Event> event, bool is_holiday)
 {
     Date date = event->get_date();
     auto interval = event->get_interval();
-    if (over_lap_check_all(date, interval)) {
+    if (Pevent_over_lap_check(date, date, interval, event->get_step())) {
         throw Status::over_lap();
     }
     if (is_holiday) {
@@ -17,11 +17,8 @@ void Calendar::add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exis
 {
     Date s_date = event->get_date(), f_date = event->get_finish_date();
     auto interval = event->get_interval();
-    while (s_date <= f_date) {
-        if(over_lap_check_all(s_date, interval))    
-            throw Status::over_lap();
-        ++s_date;
-    }
+    if (Pevent_over_lap_check(s_date, f_date, interval, 1))    
+        throw Status::over_lap();
     pevents_.push_back(event);
     if (holiday_exist)
         throw Status::holiday_error();
@@ -166,9 +163,8 @@ template<typename T>
 bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval, std::vector<std::shared_ptr<T>>& vec)
 {
     for (auto ev : vec) {
-        if (ev->get_date() == date) {
+        if (ev->is_on_day(date)) {
             auto interval = ev->get_interval();
-            std::cout << interval.first << "---" <<interval.second << std::endl;
             if ((event_interval.first < interval.second) && (event_interval.second > interval.first)) {
                 return true;
             }

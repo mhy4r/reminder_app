@@ -66,7 +66,7 @@ void System::handle_new_PDevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, is_holiday_between(start, finish), given_opt);
+    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), given_opt);
 }
 
 void System::handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt)
@@ -75,7 +75,7 @@ void System::handle_new_PWevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod7(start, finish), weekdays_enum_convertor(split_commas(week_days)), given_opt);
+    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_commas(week_days)), given_opt);
 }
 
 void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt)
@@ -84,7 +84,7 @@ void System::handle_new_PMevent(std::string s_date, std::string f_date, std::str
         throw Status::permission_denied();
     }
     Date start(s_date), finish(f_date);
-    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between_mod30(start, finish), std::stoi(day), given_opt);
+    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day), given_opt);
 }
 
 void System::report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt)
@@ -211,32 +211,6 @@ std::vector<std::shared_ptr<Date>> System::get_holidays_between(Date d1, Date d2
     for (auto& d : holidays_) {
         if (d1 <= *d && *d <= d2) {
             out.push_back(d);
-        }
-    }
-    return out;
-}
-
-std::vector<WeekDays> System::get_holidays_between_mod7(Date d1, Date d2)
-{
-    std::vector<WeekDays> out;
-    for (auto& d : holidays_) {
-        if (d1 <= *d && *d <= d2) {
-            auto weekday = d->what_day();
-            if (std::find(out.begin(), out.end(), weekday) == out.end())
-                out.push_back(weekday);
-        }
-    }
-    return out;
-}
-
-std::vector<int> System::get_holidays_between_mod30(Date d1, Date d2)
-{
-    std::vector<int> out;
-    for (auto& d : holidays_) {
-        if (d1 <= *d && *d <= d2) {
-            int day = d->get_day();
-            if (std::find(out.begin(), out.end(), day) == out.end())
-                out.push_back(day);
         }
     }
     return out;

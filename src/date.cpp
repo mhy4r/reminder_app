@@ -20,11 +20,31 @@ bool is_valid(int day, int month, int year)
     return day > 0 && day < 31 && month > 0 && month < 13 && year >= 0;
 }
 
-std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string> days)
+std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::string>& days)
 {
     std::vector<WeekDays> out;
     for (auto& d : days) {
         out.push_back(Weekday_conv.from_string(d));
+    }
+    return out;
+}
+
+std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::shared_ptr<Date>>& days)
+{
+    std::vector<WeekDays> out;
+    for (auto& d : days) {
+        out.push_back(d->what_day());
+    }
+    return out;
+}
+
+std::vector<int> date_mod30_convertor(const std::vector<std::shared_ptr<Date>>& days)
+{
+    std::vector<int> out;
+    for (auto& d : days) {
+        int day = d->get_day();
+        if (std::find(out.begin(), out.end(), day) == out.end())
+            out.push_back(day);
     }
     return out;
 }
@@ -98,5 +118,7 @@ WeekDays Date::what_day()
 
 std::string Date::print_date()
 {
-    return (std::to_string(year_) + DATE_SPLITOR + std::to_string(month_) + DATE_SPLITOR + std::to_string(day_));
+    std::ostringstream oss;
+    oss << year_ << DATE_SPLITOR << std::setw(2) << std::setfill('0') << month_ << DATE_SPLITOR << std::setw(2) << std::setfill('0') << day_;
+    return oss.str();
 }

@@ -1,7 +1,10 @@
 #ifndef DATE_HPP
 #define DATE_HPP
 
+#include <algorithm>
 #include <cmath>
+#include <iomanip>
+#include <memory>
 #include <string>
 #include <vector>
 #include <sstream>
@@ -41,6 +44,8 @@ class Date {
 const Date DEFAULT_DATE{1, 1, 1404};
 int days_between(const Date& d1, const Date& d2);
 bool is_valid(int day, int month, int year);
-std::vector<WeekDays> weekdays_enum_convertor(std::vector<std::string>);
+std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::string>&);
+std::vector<WeekDays> weekdays_enum_convertor(const std::vector<std::shared_ptr<Date>>&);
+std::vector<int> date_mod30_convertor(const std::vector<std::shared_ptr<Date>>&);
 
 #endif //DATE_HPP

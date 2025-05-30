@@ -57,8 +57,6 @@ class System {
 
         bool is_holiday(Date& date);
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
-        std::vector<WeekDays> get_holidays_between_mod7(Date d1, Date d2);
-        std::vector<int> get_holidays_between_mod30(Date d1, Date d2);
         bool is_holiday_between(Date d1, Date d2);
 
         std::vector<std::shared_ptr<Date>> holidays_;

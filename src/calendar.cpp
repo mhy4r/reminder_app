@@ -78,15 +78,16 @@ void Calendar::delete_task(int id)
         throw Status::not_found();
 }
 
-void Calendar::edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
+void Calendar::edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     auto it = find_task_it(id);
     if (it != tasks_.end()) {
         auto ts = *it;
-        if (given_opt[0]) ts->set_date(date);
-        if (given_opt[1]) ts->set_time(time);
+        if (given_opt[0]) ts->set_date(Date(date));
+        if (given_opt[1]) ts->set_time(std::stoi(time));
         if (given_opt[2]) ts->set_title(title);
         if (given_opt[3]) ts->set_description(description);
+        ts->update_given_opt(given_opt);
     }
     else
         throw Status::not_found();

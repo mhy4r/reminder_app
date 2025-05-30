@@ -28,7 +28,7 @@ Post::Post(System& sys) : Command_router(sys)
 
 Put::Put(System& sys) : Command_router(sys)
 {
-    registry_["task"] = [&] () {return std::make_unique<Signup>(sys);};
+    registry_["task"] = [&] () {return std::make_unique<Edit_task>(sys);};
 }
 
 Delete::Delete(System& sys) : Command_router(sys)
@@ -147,6 +147,7 @@ void Edit_task::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.edit_task(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], given_opt);
+    print_msg(Response::OK);
 }
 
 void Delete_task::execute(const std::vector<std::string> &tokens)
@@ -154,6 +155,7 @@ void Delete_task::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.delete_task(extracted[0]);
+    print_msg(Response::OK);
 }
 
 void Signup::execute(const std::vector<std::string> &tokens)
@@ -161,6 +163,7 @@ void Signup::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.sign_up(extracted[0], extracted[1]);
+    print_msg(Response::OK);
 }
 
 void Login::execute(const std::vector<std::string> &tokens)
@@ -168,12 +171,13 @@ void Login::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.log_in(extracted[0], extracted[1]);
+    print_msg(Response::OK);
 }
 
 void Logout::execute(const std::vector<std::string> &tokens)
 {
-    tokens;
     sys_.logout();
+    print_msg(Response::OK);
 }
 
 void Create_event::execute(const std::vector<std::string> &tokens)
@@ -181,6 +185,7 @@ void Create_event::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.handle_new_event(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], given_opt);
+    print_msg(Response::OK);
 }
 
 void Create_Pevent::execute(const std::vector<std::string> &tokens)
@@ -190,6 +195,7 @@ void Create_Pevent::execute(const std::vector<std::string> &tokens)
     auto func = registry_.find(extracted[0]);
     if (func == registry_.end())    throw Status::bad_request();
     func->second()->execute(tokens);
+    print_msg(Response::OK);
 }
 
 void Create_PDevent::execute(const std::vector<std::string> &tokens)
@@ -218,4 +224,5 @@ void Create_task::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3], given_opt);
+    print_msg(Response::OK);
 }

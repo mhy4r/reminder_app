@@ -56,8 +56,7 @@ void System::edit_task(std::string id, std::string date, std::string time, std::
     if (logged_in_ == nullptr) {
         throw Status::permission_denied();
     }
-    
-    logged_in_->edit_task(std::stoi(id), Date(date), std::stoi(time), title, description, given_opt);
+    logged_in_->edit_task(std::stoi(id), date, time, title, description, given_opt);
 }
 
 void System::handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt)
@@ -163,7 +162,6 @@ void System::command_handler(std::vector<std::string> tokens)
         else if (method == "PUT")   put_router_->execute(rest);
         else if (method == "DELETE")    delete_router_->execute(rest);
         else throw Status::bad_request();
-        print_msg(Response::OK);
     }
 }
 

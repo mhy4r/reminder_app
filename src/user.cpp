@@ -48,7 +48,7 @@ void User::delete_task(int id)
     calendar_.delete_task(id);
 }
 
-void User::edit_task(int id, Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
+void User::edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     if (id > ts_id) {
         throw Status::not_found();

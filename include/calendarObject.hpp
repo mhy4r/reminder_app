@@ -18,10 +18,11 @@ class Cln_obj {
         Date get_finish_date() {return finish_date_;}
         int get_start_hour() {return time_;}
         int get_step() {return step_;}
-        void set_date(Date& date) {date_ = date;}
-        void set_time(int& time) {time_ = time;}
+        void set_date(const Date& date) {date_ = date;}
+        void set_time(const int& time) {time_ = time;}
         void set_title(std::string& title) {title_ = title;}
         void set_description(std::string& description) {description_ = description;}
+        void update_given_opt(std::vector<bool> given_opt) {given_opt_ = given_opt;}
         virtual void report_on(Date date) = 0;
         virtual bool is_on_day(Date date) = 0;
         virtual Mode what() = 0;

@@ -77,6 +77,7 @@ void System::handle_new_Jevent(std::string guests, std::string date, std::string
         s = quotationize_string(s); });
     validate_users(guests_vector);
     logged_in_->create_Jevent(++jev_id, guests_vector, the_date, std::stoi(s_time), std::stoi(f_time), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
+    sent_invite_to_users(guests_vector);
 }
 
 void System::report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt)
@@ -111,6 +112,15 @@ void System::validate_users(std::vector<std::string> users)
     if (users.empty())  throw Status::bad_request();
     for (auto& username : users) {
         if (find_by_username(username) == users_.end())  throw Status::not_found();
+    }
+}
+
+void System::sent_invite_to_users(std::vector<std::string> users)
+{
+    auto ev = logged_in_->get_last_in_queue();
+    for (auto& name : users) {
+        auto it = find_by_username(name);
+        (*it)->push_invitation(ev);
     }
 }
 

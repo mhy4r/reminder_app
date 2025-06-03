@@ -83,9 +83,7 @@ void Calendar::add_confirmed_Jevent(std::shared_ptr<Jevent> event)
     if (over_lap_check_between(date, date, interval, event->get_step())) {
         throw Status::over_lap();
     }
-    if (!event->is_accepted()) {
-        event->set_accepted();
-    }
+    event->inc_accepted();
     jevents_.push_back(event);
 }
 
@@ -143,7 +141,7 @@ void Calendar::handle_invitation_decision(int id, bool accepetd)
 void Calendar::check_finalize_Jevent(int id)
 {
     auto it = find_entity_by_id(id, queue_);
-    if ((*it)->is_accepted()) {
+    if ((*it)->get_num_acceptions() == 1) {
         jevents_.push_back(*it);
         queue_.erase(std::remove(queue_.begin(), queue_.end(), *it), queue_.end());
     }

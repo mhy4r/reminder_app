@@ -71,6 +71,11 @@ void User::see_invitations()
     calendar_.see_invitations();
 }
 
+void User::push_invitation(std::shared_ptr<Jevent> event)
+{
+    calendar_.push_invitation(event);
+}
+
 void User::confirm_invitation(int id)
 {
     calendar_.handle_invitation_decision(id, true);
@@ -89,4 +94,9 @@ void User::check_finalize_Jevent(int id)
 std::string User::get_hostname_by_id(int id)
 {
     return calendar_.get_hostname_by_id(id);
+}
+
+std::shared_ptr<Jevent> User::get_last_in_queue()
+{
+    return calendar_.get_last_in_queue();
 }

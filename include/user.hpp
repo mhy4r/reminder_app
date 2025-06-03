@@ -23,10 +23,12 @@ class User {
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
+        void push_invitation(std::shared_ptr<Jevent> event);
         void confirm_invitation(int id);
         void reject_invitation(int id);
         void check_finalize_Jevent(int id);
         std::string get_hostname_by_id(int id);
+        std::shared_ptr<Jevent> get_last_in_queue();
     private:
         int ts_id;
         int ev_id;

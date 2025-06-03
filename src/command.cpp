@@ -27,6 +27,7 @@ Post::Post(System& sys) : Command_router(sys)
     registry_[Verb::TASK] = [&] () {return std::make_unique<Create_task>(sys);};
     registry_[Verb::JOIN_EVENT] = [&] () {return std::make_unique<Create_Jevent>(sys);};
     registry_[Verb::CONFIRM_JOIN_EVENT] = [&] () {return std::make_unique<Confirm_Jevent>(sys);};
+    registry_[Verb::REJECT_JOIN_EVENT] = [&] () {return std::make_unique<Confirm_Jevent>(sys);};
 }
 
 Put::Put(System& sys) : Command_router(sys)
@@ -156,6 +157,12 @@ Confirm_Jevent::Confirm_Jevent(System &sys) : Command(sys)
     opt_ = {};
 }
 
+Reject_Jevent::Reject_Jevent(System &sys) : Command(sys)
+{
+    req_ = {Parameter::INVITATION_ID};
+    opt_ = {};
+}
+
 void Report::execute(const std::vector<std::string> &tokens)
 {
     std::vector<bool> given_opt;
@@ -259,7 +266,6 @@ void Create_Jevent::execute(const std::vector<std::string> &tokens)
 void See_Jevent::execute(const std::vector<std::string> &)
 {
     sys_.see_invitations();
-    print_msg(std::cout, Response::OK);
 }
 
 void Confirm_Jevent::execute(const std::vector<std::string> &tokens)
@@ -267,5 +273,13 @@ void Confirm_Jevent::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.confirm_invitation(extracted[0]);
+    print_msg(std::cout, Response::OK);
+}
+
+void Reject_Jevent::execute(const std::vector<std::string> &tokens)
+{
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    sys_.reject_invitation(extracted[0]);
     print_msg(std::cout, Response::OK);
 }

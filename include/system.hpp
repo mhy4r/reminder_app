@@ -55,6 +55,7 @@ class System {
         void reject_invitation(std::string id);
 
         void validate_users(std::vector<std::string> users);
+        void sent_invite_to_users(std::vector<std::string> users);
         void should_be_loggedin();
         void not_should_be_loggedin();
         std::vector<std::shared_ptr<User>>::iterator find_by_username(std::string username);

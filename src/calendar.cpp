@@ -247,7 +247,7 @@ bool Calendar::over_lap_check(Date date, std::pair<int, int> event_interval, std
 
 bool Calendar::over_lap_check_events(Date date, std::pair<int, int> interval)
 {
-    return over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_);
+    return over_lap_check(date, interval, events_) || over_lap_check(date, interval, pevents_) || over_lap_check(date, interval, jevents_);
 }
 
 bool Calendar::over_lap_check_between(Date date, Date f_date, std::pair<int, int> interval, int step)

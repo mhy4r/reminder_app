@@ -38,3 +38,7 @@
 .vscode
 
 *.json
+*.csv
+tests/
+*.in
+*.out

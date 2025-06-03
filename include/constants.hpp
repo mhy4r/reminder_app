@@ -10,6 +10,7 @@ inline const int DAYS_IN_MONTH = 30;
 inline const int DAYS_IN_YEAR = 360;
 inline const int MONTHS_IN_YEAR = 12;
 inline const int DEFAULT_DATE_MOD7 = 6;
+inline const char QUOTATION = '\"';
 inline const char DATE_SPLITOR = '/';
 inline const char WEEKDAYS_DELIMITER = ',';
 inline const std::string QUESTION_MARK = "?";

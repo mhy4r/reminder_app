@@ -4,7 +4,7 @@ Jevent::Jevent(int id, Date date, int s_time, int duration, std::string title, s
 : Event(id, title, descrption, s_time, duration, date, given_opt),  host_name_(host), guests_(guests)
 {
     step_ = 1;
-    is_accepted_ = false;
+    acceptions_= 0;
 }
 
 void Jevent::show_invite_info()

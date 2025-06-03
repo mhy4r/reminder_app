@@ -54,6 +54,7 @@ namespace Verb {
     inline const std::string REPORT = "report";
     inline const std::string JOIN_EVENT = "join_event";
     inline const std::string CONFIRM_JOIN_EVENT = "confirm_join_event";
+    inline const std::string REJECT_JOIN_EVENT = "reject_join_event";
 };
 
 namespace Method {

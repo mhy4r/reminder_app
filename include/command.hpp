@@ -144,6 +144,12 @@ class Confirm_Jevent : public Command {
         void execute(const std::vector<std::string> &tokens) override;
 };
 
+class Reject_Jevent : public Command {
+    public:
+        Reject_Jevent(System& sys);
+        void execute(const std::vector<std::string> &tokens) override;
+};
+
 std::vector<std::string> find_by_keys(const std::vector<std::string>& args, std::vector<std::string>& req_keys, std::vector<std::string>& opt_keys, std::vector<bool>& given_opt);
 
 #endif // COMMAND_HPP

@@ -25,9 +25,11 @@ class Calendar {
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
+        void push_invitation(std::shared_ptr<Jevent> event) {invitations_.push_back(event);}
         void handle_invitation_decision(int id, bool accepted);
         void check_finalize_Jevent(int id);
         std::string get_hostname_by_id(int id);
+        std::shared_ptr<Jevent> get_last_in_queue() {return queue_.back();}
     private:
         template<typename T> typename std::vector<std::shared_ptr<T>>::iterator find_entity_by_id(int id, std::vector<std::shared_ptr<T>>& vec);
         void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);

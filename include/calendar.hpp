@@ -14,6 +14,7 @@
 
 class Calendar {
     public:
+        int jesize() {return jevents_.size();}
         void add_new_event(std::shared_ptr<Event> event, bool is_holiday);
         void add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist);
         void add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector<WeekDays>& holidays, const std::vector<WeekDays> &week_days);

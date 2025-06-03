@@ -55,7 +55,7 @@ void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector
         date.add_days(offset);
     }
     if (over_lap_check_between(date, f_date, event->get_interval(), event->get_step()))
-        throw Status::holiday_error();
+        throw Status::over_lap();
     if (std::find(holidays.begin(), holidays.end(), day) != holidays.end())
         holiday_caught = true;
     pevents_.push_back(event);
@@ -130,9 +130,15 @@ void Calendar::handle_invitation_decision(int id, bool accepetd)
 {
     auto it = find_entity_by_id(id, invitations_);
     if (it != invitations_.end()) {
-        if (accepetd)
-            add_confirmed_Jevent(*it);
-        invitations_.erase(std::remove(invitations_.begin(), invitations_.end(), *it), invitations_.end());
+        try {
+            if (accepetd)
+                add_confirmed_Jevent(*it);
+            invitations_.erase(it);
+        }
+        catch (std::invalid_argument& ex) {
+            invitations_.erase(it);
+            throw;
+        }
     }
     else
         throw Status::not_found();
@@ -143,7 +149,7 @@ void Calendar::check_finalize_Jevent(int id)
     auto it = find_entity_by_id(id, queue_);
     if ((*it)->get_num_acceptions() == 1) {
         jevents_.push_back(*it);
-        queue_.erase(std::remove(queue_.begin(), queue_.end(), *it), queue_.end());
+        queue_.erase(it);
     }
 }
 

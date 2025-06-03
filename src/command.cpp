@@ -27,7 +27,7 @@ Post::Post(System& sys) : Command_router(sys)
     registry_[Verb::TASK] = [&] () {return std::make_unique<Create_task>(sys);};
     registry_[Verb::JOIN_EVENT] = [&] () {return std::make_unique<Create_Jevent>(sys);};
     registry_[Verb::CONFIRM_JOIN_EVENT] = [&] () {return std::make_unique<Confirm_Jevent>(sys);};
-    registry_[Verb::REJECT_JOIN_EVENT] = [&] () {return std::make_unique<Confirm_Jevent>(sys);};
+    registry_[Verb::REJECT_JOIN_EVENT] = [&] () {return std::make_unique<Reject_Jevent>(sys);};
 }
 
 Put::Put(System& sys) : Command_router(sys)

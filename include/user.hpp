@@ -10,6 +10,7 @@
 
 class User {
     public:
+        int jesize() {return calendar_.jesize();}
         User(std::string username, std::string password);
         std::string get_username() { return username_;}
         bool is_password(std::string password) { return password == password_; }

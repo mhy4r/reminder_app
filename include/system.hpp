@@ -27,6 +27,7 @@ class System {
         friend class Login;
         friend class Logout;
         friend class Create_event;
+        friend class Create_Jevent;
         friend class Create_PDevent;
         friend class Create_PWevent;
         friend class Create_PMevent;

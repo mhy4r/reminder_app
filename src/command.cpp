@@ -237,6 +237,6 @@ void Create_Jevent::execute(const std::vector<std::string> &tokens)
 {
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
-    // sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3], given_opt);
+    sys_.handle_new_Jevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[5], given_opt);
     print_msg(std::cout, Response::OK);
 }

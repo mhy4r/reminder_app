@@ -17,7 +17,7 @@ class User {
         void create_PDevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
         void create_PWevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, const std::vector<WeekDays>& week_days, std::vector<bool> given_opt);
         void create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::string title, std::string description, const std::vector<std::shared_ptr<Date>>& holidays, int day, std::vector<bool> given_opt);
-        void create_Jevent(int id, std::vector<std::string> guests_vector, Date date, int s_time, int f_time, std::string title, std::string description, bool is_holiday, std::vector<bool> given_opt);
+        void create_Jevent(int id, std::vector<std::string> guests_vector, Date date, int s_time, int f_time, std::string title, std::string description, std::string host, bool is_holiday, std::vector<bool> given_opt);
         void create_task(Date date, int time, std::string title, std::string description, std::vector<bool> given_opt);
         void delete_task(int id);
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);

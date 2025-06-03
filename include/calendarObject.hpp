@@ -10,9 +10,9 @@ enum class Mode {
 
 extern const Enum_converter<Mode> Mode_conv;
 
-class Cln_obj {
+class Calendar_object {
     public:
-        Cln_obj(int id, std::string title, std::string description, Date date, Date finish_date, int time, std::vector<bool> given_opt);
+        Calendar_object(int id, std::string title, std::string description, Date date, Date finish_date, int time, std::vector<bool> given_opt);
         int get_id() {return id_;}
         Date get_date() {return date_;}
         Date get_finish_date() {return finish_date_;}

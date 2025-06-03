@@ -135,6 +135,12 @@ Create_PMevent::Create_PMevent(System &sys) : Command(sys)
     opt_ = {Parameter::DESCRIPTION};
 }
 
+Create_Jevent::Create_Jevent(System &sys) : Command(sys)
+{
+    req_ = {Parameter::QUESTS, Parameter::DATE, Parameter::START_TIME, Parameter::END_TIME, Parameter::TITLE};
+    opt_ = {Parameter::DESCRIPTION};
+}
+
 void Report::execute(const std::vector<std::string> &tokens)
 {
     std::vector<bool> given_opt;
@@ -224,5 +230,13 @@ void Create_task::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3], given_opt);
+    print_msg(std::cout, Response::OK);
+}
+
+void Create_Jevent::execute(const std::vector<std::string> &tokens)
+{
+    std::vector<bool> given_opt;
+    auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
+    // sys_.handle_new_task(extracted[0], extracted[1], extracted[2], extracted[3], given_opt);
     print_msg(std::cout, Response::OK);
 }

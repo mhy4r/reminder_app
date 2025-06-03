@@ -63,6 +63,19 @@ void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector
         throw Status::holiday_error();
 }
 
+void Calendar::add_new_Jevent(std::shared_ptr<Jevent> event, bool is_holiday)
+{
+    Date date = event->get_date();
+    auto interval = event->get_interval();
+    if (over_lap_check_between(date, date, interval, event->get_step())) {
+        throw Status::over_lap();
+    }
+    if (is_holiday) {
+        throw Status::holiday_error();
+    }
+    invitations_.push_back(event);
+}
+
 void Calendar::add_new_task(std::shared_ptr<Task> task)
 {
     tasks_.push_back(task);
@@ -100,7 +113,7 @@ void Calendar::report(std::string s_date, Date f_date, std::string mode, std::ve
     if (given_opt[0]) start_date = Date(s_date);
     if (given_opt[1]) modee = Mode_conv.from_string(mode);
 
-    std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> temp;
+    std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> temp;
     report_preprocess(start_date, f_date, temp, modee);
     if (temp.empty()) throw Status::empty();
 
@@ -121,9 +134,9 @@ std::vector<std::shared_ptr<Task>>::iterator Calendar::find_task_it(int id)
     return it;
 }
 
-void Calendar::sort(std::vector<std::shared_ptr<Cln_obj>> &todo)
+void Calendar::sort(std::vector<std::shared_ptr<Calendar_object>> &todo)
 {
-    std::sort(todo.begin(), todo.end(), [&] (std::shared_ptr<Cln_obj>& a, std::shared_ptr<Cln_obj>& b) {
+    std::sort(todo.begin(), todo.end(), [&] (std::shared_ptr<Calendar_object>& a, std::shared_ptr<Calendar_object>& b) {
         int ha = a->get_start_hour();
         int hb = b->get_start_hour();
         if (ha != hb)   return ha < hb;
@@ -136,13 +149,13 @@ void Calendar::sort(std::vector<std::shared_ptr<Cln_obj>> &todo)
     });
 }
 
-void Calendar::dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>> &todo)
+void Calendar::dispatch(Date date, std::vector<std::shared_ptr<Calendar_object>> &todo)
 {
     for (auto& obj : todo)
         obj->report_on(date);
 }
 
-void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp)
+void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Calendar_object> obj, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp)
 {
     while (d1 <= d2) {
         if (obj->is_on_day(d1)) {
@@ -152,7 +165,7 @@ void Calendar::gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_ob
     }
 }
 
-void Calendar::report_preprocess(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode)
+void Calendar::report_preprocess(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp, Mode mode)
 {
     gather_occurence_all_between(d1, d2, temp, tasks_, mode);
     gather_occurence_all_between(d1, d2, temp, events_, mode);
@@ -160,7 +173,7 @@ void Calendar::report_preprocess(Date d1, Date d2, std::map<Date, std::vector<st
 }
 
 template<typename T>
-void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode)
+void Calendar::gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode)
 {
     for (auto& obj : vec) {
         if (obj->what() == mode || mode == Mode::anymode) {

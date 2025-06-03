@@ -1,7 +1,7 @@
 #include "task.hpp"
 
 Task::Task(int id, std::string title, std::string description, int time, Date date, std::vector<bool> given_opt)
-: Cln_obj(id, title, description, date, date, time, given_opt)
+: Calendar_object(id, title, description, date, date, time, given_opt)
 {
     step_ = 1;
 }

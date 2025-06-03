@@ -1,10 +1,29 @@
 #include "utils.hpp"
 
-std::vector<std::string> split_commas(const std::string& line) {
+std::string trim_string(const std::string &str)
+{
+    size_t start = 0;
+    size_t end = str.size();
+
+    if (start < end && str[start] == '"')
+        ++start;
+    if (end > start && str[end - 1] == '"')
+        --end;
+    return str.substr(start, end - start);
+}
+
+std::string quotationize_string(const std::string &str)
+{
+    std::string out = trim_string(str);
+    return '"' + out + '"';
+}
+
+std::vector<std::string> split_with_delim(const std::string &line, const char &delim)
+{
     std::vector<std::string> tokens;
     std::istringstream iss(line);
     std::string token;
-    while (std::getline(iss >> std::ws, token, WEEKDAYS_DELIMITER)) {
+    while (std::getline(iss >> std::ws, token, delim)) {
         tokens.push_back(token);
     }
     return tokens;

@@ -36,7 +36,9 @@ private:
     std::unordered_map<E, std::string> enum2str_;
 };
 
-std::vector<std::string> split_commas(const std::string& line);
+std::string trim_string(const std::string&);
+std::string quotationize_string(const std::string&);
+std::vector<std::string> split_with_delim(const std::string& line, const char& delim);
 std::vector<std::string> tokenize(const std::string& line);
 
 inline void print_msg (std::ostream& out, const std::string& msg)

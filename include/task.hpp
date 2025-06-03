@@ -5,7 +5,7 @@
 #include "exception.hpp"
 #include "calendarObject.hpp"
 
-class Task : public Cln_obj
+class Task : public Calendar_object
 {
     public:
         Task(int id, std::string title, std::string description, int time, Date date, std::vector<bool> given_opt);

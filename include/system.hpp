@@ -40,11 +40,13 @@ class System {
         void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt);
         void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt);
         void handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt);
+        void handle_new_Jevent(std::string guests, std::string date, std::string s_time, std::string f_time, std::string title, std::string description, std::vector<bool> given_opt);
         void handle_new_task(std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void handle_delete_task(std::string id);
         void handle_edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt);
 
+        void validate_users(std::vector<std::string> users);
         void should_be_loggedin();
         void not_should_be_loggedin();
         bool is_dup_username(std::string username);
@@ -60,6 +62,8 @@ class System {
         std::vector<std::shared_ptr<User>> users_;
         std::shared_ptr<User> logged_in_;
         std::map<std::string, std::unique_ptr<Command>> cmd_map_;
+
+        int jev_id;
 };
 
 #endif // SYSTEM_HPP

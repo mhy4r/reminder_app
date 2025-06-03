@@ -8,6 +8,7 @@
 #include <map>
 #include "date.hpp"
 #include "event.hpp"
+#include "joinEvent.hpp"
 #include "periodicEvent.hpp"
 #include "task.hpp"
 
@@ -17,17 +18,18 @@ class Calendar {
         void add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist);
         void add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector<WeekDays>& holidays, const std::vector<WeekDays> &week_days);
         void add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int>& holidays, int day);
+        void add_new_Jevent(std::shared_ptr<Jevent> event, bool is_holiday);
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
     private:
         std::vector<std::shared_ptr<Task>>::iterator find_task_it(int id);
-        void sort(std::vector<std::shared_ptr<Cln_obj>>& todo);
-        void dispatch(Date date, std::vector<std::shared_ptr<Cln_obj>>& todo);
-        void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Cln_obj> obj, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp);
-        template<typename T> void gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode);
-        void report_preprocess(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Cln_obj>>> &temp, Mode mode);
+        void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);
+        void dispatch(Date date, std::vector<std::shared_ptr<Calendar_object>>& todo);
+        void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Calendar_object> obj, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp);
+        template<typename T> void gather_occurence_all_between(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp, std::vector<std::shared_ptr<T>>& vec, Mode mode);
+        void report_preprocess(Date d1, Date d2, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp, Mode mode);
         template<typename T> bool over_lap_check(Date date, std::pair<int,int> interval, std::vector<std::shared_ptr<T>>& vec);
         bool over_lap_check_events(Date date, std::pair<int,int> interval);
         bool over_lap_check_between(Date date, Date f_date, std::pair<int, int> interval, int step);
@@ -35,6 +37,8 @@ class Calendar {
         std::vector<std::shared_ptr<Task>> tasks_;
         std::vector<std::shared_ptr<Event>> events_;
         std::vector<std::shared_ptr<Pevent>> pevents_;
+        std::vector<std::shared_ptr<Jevent>> jevents_;
+        std::vector<std::shared_ptr<Jevent>> invitations_;
 };
 
 inline int mode_priority(Mode m);

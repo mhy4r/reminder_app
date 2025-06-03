@@ -6,6 +6,7 @@ System::System()
     cmd_map_[Method::POST] = std::make_unique<Post>(*this);
     cmd_map_[Method::PUT] = std::make_unique<Put>(*this);
     cmd_map_[Method::DELETE] = std::make_unique<Delete>(*this);
+    jev_id = 0;
 }
 
 void System::read_csv(const std::string& data)
@@ -15,7 +16,7 @@ void System::read_csv(const std::string& data)
     std::getline(csv, line);
 
     while (std::getline(csv, line)) {
-        std::vector<std::string> tokens = split_commas(line);
+        std::vector<std::string> tokens = split_with_delim(line, ',');
         holidays_.push_back(std::make_shared<Date>(tokens[0], tokens[1], tokens[2]));
     }
 }
@@ -57,7 +58,7 @@ void System::handle_new_PWevent(std::string s_date, std::string f_date, std::str
 {
     should_be_loggedin();
     Date start(s_date), finish(f_date);
-    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_commas(week_days)), given_opt);
+    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_with_delim(week_days, WEEKDAYS_DELIMITER)), given_opt);
 }
 
 void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt)
@@ -67,10 +68,30 @@ void System::handle_new_PMevent(std::string s_date, std::string f_date, std::str
     logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day), given_opt);
 }
 
+void System::handle_new_Jevent(std::string guests, std::string date, std::string s_time, std::string f_time, std::string title, std::string description, std::vector<bool> given_opt)
+{
+    should_be_loggedin();
+    Date the_date(date);
+    auto guests_vector = split_with_delim(guests, GUESTS_DELIMITER);
+    std::for_each(guests_vector.begin(), guests_vector.end(), [&] (std::string& s) {
+        s = quotationize_string(s); });
+    validate_users(guests_vector);
+    logged_in_->create_Jevent(++jev_id, guests_vector, the_date, std::stoi(s_time), std::stoi(f_time), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
+}
+
 void System::report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt)
 {
     should_be_loggedin();
     logged_in_->report(s_date, Date(f_date), mode, given_opt);
+}
+
+void System::validate_users(std::vector<std::string> users)
+{
+    if (users.empty())  throw Status::bad_request();
+    for (auto& username : users) {
+        if (std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> u) {
+            u->get_username() == username; }) == users_.end())  throw Status::not_found();
+    }
 }
 
 void System::should_be_loggedin()

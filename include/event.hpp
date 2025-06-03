@@ -5,7 +5,7 @@
 #include "exception.hpp"
 #include "calendarObject.hpp"
 
-class Event : public Cln_obj
+class Event : public Calendar_object
 {
     public:
         Event(int id, std::string title, std::string description, int start_time, int duration, Date date, std::vector<bool> given_opt);

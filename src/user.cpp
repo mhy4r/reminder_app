@@ -33,6 +33,12 @@ void User::create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::st
     calendar_.add_new_PMevent(ev, date_mod30_convertor(holidays), day);
 }
 
+void User::create_Jevent(int id, std::vector<std::string> guests_vector, Date date, int s_time, int f_time, std::string title, std::string description, std::string host, bool is_holiday, std::vector<bool> given_opt)
+{
+    std::shared_ptr<Jevent> jev = std::make_shared<Jevent> (id, date, s_time, (f_time - s_time), title, description, guests_vector, host, given_opt);
+    calendar_.add_new_Jevent(jev, is_holiday);
+}
+
 void User::create_task(Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     std::shared_ptr<Task> ts = std::make_shared<Task> (++ts_id, title, description, time, date, given_opt);

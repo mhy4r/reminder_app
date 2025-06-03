@@ -13,6 +13,7 @@ inline const int DEFAULT_DATE_MOD7 = 6;
 inline const char QUOTATION = '\"';
 inline const char DATE_SPLITOR = '/';
 inline const char WEEKDAYS_DELIMITER = ',';
+inline const char GUESTS_DELIMITER = ',';
 inline const std::string QUESTION_MARK = "?";
 inline const std::string EVENT = "event";
 inline const std::string PERIODIC_EVENT = "periodic_event";
@@ -72,9 +73,11 @@ namespace Parameter {
     inline const std::string START_DATE = "start_date";
     inline const std::string END_DATE = "end_date";
     inline const std::string START_TIME = "start_time";
+    inline const std::string END_TIME = "end_time";
     inline const std::string DURATION = "duration";
     inline const std::string WEEKDAYS = "week_days";
     inline const std::string DAY = "day";
+    inline const std::string QUESTS = "guests";
 };
 
 #endif //CONSTANTS_HPP

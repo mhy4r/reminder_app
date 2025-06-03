@@ -7,6 +7,7 @@ class Jevent : public Event {
     public:
         Jevent(int id, Date date, int s_time, int duration, std::string title, std::string descrption, std::vector<std::string> guests, std::string host, std::vector<bool> given_opt);
         void show_invite_info();
+        Mode what() const override {return Mode::join_event;}
         void report_on(Date date) override;
         int get_num_acceptions() { return acceptions_; }
         void inc_accepted() { ++acceptions_; }

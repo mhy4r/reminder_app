@@ -26,17 +26,17 @@ class Calendar_object {
         virtual void report_on(Date date) = 0;
         virtual bool is_on_day(Date date) = 0;
         virtual Mode what() const = 0;
-        void base_report(std::ostream& out, const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const;
+        void base_report(const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const;
     protected:
         int time_;
         int step_;
         Date date_;
         Date finish_date_;
-    private:
+        int id_;
         std::string title_;
+    private:
         std::string description_;
         std::vector<bool> given_opt_;
-        int id_;
 };
 
 #endif //CALENDAROBJ_HPP

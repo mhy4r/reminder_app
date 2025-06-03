@@ -65,3 +65,13 @@ void User::report(std::string s_date, Date f_date, std::string mode, std::vector
 {
     calendar_.report(s_date, f_date, mode, given_opt);
 }
+
+void User::see_invitations()
+{
+    calendar_.see_invitations();
+}
+
+void User::confirm_invitation(int id)
+{
+    calendar_.confirm_invitation(id);
+}

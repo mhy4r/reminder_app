@@ -14,8 +14,10 @@ Calendar_object::Calendar_object(int id, std::string title, std::string descript
     time_ = time;
 }
 
-void Calendar_object::base_report(std::ostream& out, const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const {
+void Calendar_object::base_report(const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const {
     std::string desc = given_opt_[0] ? description_ : "";
-    out << type_str << " " << title_ << " on " << date.print_date()
-        << " " << time_str << extra << ": " << desc << std::endl;
+    std::ostringstream os;
+    os << type_str << " " << title_ << " on " << date.print_date()
+        << " " << time_str << extra << ": " << desc;
+    print_msg(std::cout, os.str());
 }

@@ -85,12 +85,24 @@ void System::report(std::string s_date, std::string f_date, std::string mode, st
     logged_in_->report(s_date, Date(f_date), mode, given_opt);
 }
 
+void System::see_invitations()
+{
+    should_be_loggedin();
+    logged_in_->see_invitations();
+}
+
+void System::confirm_invitation(std::string id)
+{
+    should_be_loggedin();
+    logged_in_->confirm_invitation(std::stoi(id));
+}
+
 void System::validate_users(std::vector<std::string> users)
 {
     if (users.empty())  throw Status::bad_request();
     for (auto& username : users) {
         if (std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> u) {
-            u->get_username() == username; }) == users_.end())  throw Status::not_found();
+            return u->get_username() == username; }) == users_.end())  throw Status::not_found();
     }
 }
 

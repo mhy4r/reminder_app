@@ -23,6 +23,8 @@ class Calendar {
         void delete_task(int id);
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
+        void see_invitations();
+        void confirm_invitation(int id);
     private:
         std::vector<std::shared_ptr<Task>>::iterator find_task_it(int id);
         void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);

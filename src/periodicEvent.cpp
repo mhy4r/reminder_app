@@ -59,7 +59,7 @@ bool PMevent::is_on_day(Date date)
 void Pevent::report_on(Date date)
 {
     std::string typee = Frequency_conv.to_string(get_frequency());
-    base_report(std::cout, date, Mode_conv.to_string(what()), "from " + std::to_string(get_start_hour()) + " for " + std::to_string(duration_) + " hours", " " + typee);
+    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(get_start_hour()) + " for " + std::to_string(duration_) + " hours", " " + typee);
 }
 
 bool Pevent::is_holiday(Date date)

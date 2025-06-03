@@ -14,6 +14,7 @@ inline const char QUOTATION = '\"';
 inline const char DATE_SPLITOR = '/';
 inline const char WEEKDAYS_DELIMITER = ',';
 inline const char GUESTS_DELIMITER = ',';
+inline const std::string INVITE_LIST_SPLITOR = " - ";
 inline const std::string QUESTION_MARK = "?";
 inline const std::string EVENT = "event";
 inline const std::string PERIODIC_EVENT = "periodic_event";
@@ -50,6 +51,7 @@ namespace Verb {
     inline const std::string PERIODIC_EVENT = "periodic_event";
     inline const std::string TASK = "task";
     inline const std::string REPORT = "report";
+    inline const std::string JOIN_EVENT = "join_event";
 };
 
 namespace Method {

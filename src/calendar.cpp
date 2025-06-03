@@ -106,6 +106,20 @@ void Calendar::edit_task(int id, std::string date, std::string time, std::string
         throw Status::not_found();
 }
 
+void Calendar::see_invitations()
+{
+    if (invitations_.empty())   throw Status::empty();
+    std::sort(invitations_.begin(), invitations_.end(), [&] (std::shared_ptr<Jevent> a, std::shared_ptr<Jevent> b) {
+        return a->get_id() < b->get_id(); });
+    for (auto& inv : invitations_)
+        inv->show_invite_info();
+}
+
+void Calendar::confirm_invitation(int id)
+{
+
+}
+
 void Calendar::report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt)
 {
     Date start_date;
@@ -123,6 +137,7 @@ void Calendar::report(std::string s_date, Date f_date, std::string mode, std::ve
     }
 }
 
+// generalize this by template and use it in confirming
 std::vector<std::shared_ptr<Task>>::iterator Calendar::find_task_it(int id)
 {
     auto it = tasks_.begin();

@@ -33,6 +33,7 @@ class System {
         friend class Create_PMevent;
         friend class Create_task;
         friend class Edit_task;
+        friend class See_Jevent;
 
         void read_csv(const std::string& data);
         void run();
@@ -46,6 +47,9 @@ class System {
         void handle_delete_task(std::string id);
         void handle_edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt);
+
+        void see_invitations();
+        void confirm_invitation(std::string id);
 
         void validate_users(std::vector<std::string> users);
         void should_be_loggedin();

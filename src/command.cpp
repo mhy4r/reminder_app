@@ -7,13 +7,14 @@ void Command_router::execute(const std::vector<std::string> &tokens)
     auto verb = tokens.begin();
     auto func = registry_.find(*verb);
     if (func == registry_.end())    throw Status::not_found();
-    if (*(tokens.begin() + 1) != QUESTION_MARK || tokens.size() < 2)   throw Status::bad_request();
+    if (*(tokens.begin() + 1) != QUESTION_MARK || tokens.size() % 2)   throw Status::bad_request();
     func->second()->execute({tokens.begin() + 2, tokens.end()});
 }
 
 Get::Get(System& sys) : Command_router(sys)
 {
     registry_[Verb::REPORT] = [&] () {return std::make_unique<Report>(sys);};
+    registry_[Verb::JOIN_EVENT] = [&] () {return std::make_unique<See_Jevent>(sys);};
 }
 
 Post::Post(System& sys) : Command_router(sys)
@@ -24,6 +25,7 @@ Post::Post(System& sys) : Command_router(sys)
     registry_[Verb::EVENT] = [&] () {return std::make_unique<Create_event>(sys);};
     registry_[Verb::PERIODIC_EVENT] = [&] () {return std::make_unique<Create_Pevent>(sys);};
     registry_[Verb::TASK] = [&] () {return std::make_unique<Create_task>(sys);};
+    registry_[Verb::JOIN_EVENT] = [&] () {return std::make_unique<Create_Jevent>(sys);};
 }
 
 Put::Put(System& sys) : Command_router(sys)
@@ -141,6 +143,12 @@ Create_Jevent::Create_Jevent(System &sys) : Command(sys)
     opt_ = {Parameter::DESCRIPTION};
 }
 
+See_Jevent::See_Jevent(System &sys) : Command(sys)
+{
+    req_ = {};
+    opt_ = {};
+}
+
 void Report::execute(const std::vector<std::string> &tokens)
 {
     std::vector<bool> given_opt;
@@ -238,5 +246,11 @@ void Create_Jevent::execute(const std::vector<std::string> &tokens)
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
     sys_.handle_new_Jevent(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], extracted[5], given_opt);
+    print_msg(std::cout, Response::OK);
+}
+
+void See_Jevent::execute(const std::vector<std::string> &tokens)
+{
+    sys_.see_invitations();
     print_msg(std::cout, Response::OK);
 }

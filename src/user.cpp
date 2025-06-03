@@ -88,5 +88,5 @@ void User::check_finalize_Jevent(int id)
 
 std::string User::get_hostname_by_id(int id)
 {
-    calendar_.get_hostname_by_id(id);
+    return calendar_.get_hostname_by_id(id);
 }

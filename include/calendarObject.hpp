@@ -5,7 +5,7 @@
 #include "date.hpp"
 
 enum class Mode {
-    event, periodic_event, task, anymode
+    event, periodic_event, task, join_event, anymode
 };
 
 extern const Enum_converter<Mode> Mode_conv;

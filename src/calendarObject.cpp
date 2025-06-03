@@ -4,6 +4,7 @@ const Enum_converter<Mode> Mode_conv({
     {EVENT, Mode::event},
     {PERIODIC_EVENT, Mode::periodic_event},
     {TASK, Mode::task},
+    {JOIN_EVENT, Mode::join_event}
 });
 
 Calendar_object::Calendar_object(int id, std::string title, std::string description, Date date, Date finish_date, int time, std::vector<bool> given_opt)

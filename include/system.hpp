@@ -34,6 +34,8 @@ class System {
         friend class Create_task;
         friend class Edit_task;
         friend class See_Jevent;
+        friend class Confirm_Jevent;
+        friend class Reject_Jevent;
 
         void read_csv(const std::string& data);
         void run();
@@ -50,6 +52,7 @@ class System {
 
         void see_invitations();
         void confirm_invitation(std::string id);
+        void reject_invitation(std::string id);
 
         void validate_users(std::vector<std::string> users);
         void should_be_loggedin();

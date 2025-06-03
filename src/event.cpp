@@ -12,5 +12,5 @@ Event::Event(int id, std::string title, std::string description, int start_time,
 
 void Event::report_on(Date date)
 {
-    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(get_start_hour()) + " for " + std::to_string(duration_) + " hours", "");
+    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(time_) + " for " + std::to_string(duration_) + " hours", "");
 } 

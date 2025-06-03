@@ -24,6 +24,7 @@ class User {
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
         void confirm_invitation(int id);
+        void reject_invitation(int id);
     private:
         int ts_id;
         int ev_id;

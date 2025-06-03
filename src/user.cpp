@@ -36,7 +36,7 @@ void User::create_PMevent(Date s_date, Date f_date, int s_time, int dur, std::st
 void User::create_Jevent(int id, std::vector<std::string> guests_vector, Date date, int s_time, int f_time, std::string title, std::string description, std::string host, bool is_holiday, std::vector<bool> given_opt)
 {
     std::shared_ptr<Jevent> jev = std::make_shared<Jevent> (id, date, s_time, (f_time - s_time), title, description, guests_vector, host, given_opt);
-    calendar_.add_new_Jevent(jev, is_holiday);
+    calendar_.add_new_Jevent_queue(jev, is_holiday);
 }
 
 void User::create_task(Date date, int time, std::string title, std::string description, std::vector<bool> given_opt)
@@ -73,5 +73,10 @@ void User::see_invitations()
 
 void User::confirm_invitation(int id)
 {
-    calendar_.confirm_invitation(id);
+    calendar_.handle_invitation_decision(id, true);
+}
+
+void User::reject_invitation(int id)
+{
+    calendar_.handle_invitation_decision(id, false);
 }

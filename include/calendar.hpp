@@ -18,15 +18,16 @@ class Calendar {
         void add_new_PDevent(std::shared_ptr<PDevent> event, bool holiday_exist);
         void add_new_PWevent(std::shared_ptr<PWevent> event, const std::vector<WeekDays>& holidays, const std::vector<WeekDays> &week_days);
         void add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector<int>& holidays, int day);
-        void add_new_Jevent(std::shared_ptr<Jevent> event, bool is_holiday);
+        void add_new_Jevent_queue(std::shared_ptr<Jevent> event, bool is_holiday);
+        void add_confirmed_Jevent(std::shared_ptr<Jevent> event);
         void add_new_task(std::shared_ptr<Task> task);
         void delete_task(int id);
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
-        void confirm_invitation(int id);
+        void handle_invitation_decision(int id, bool accepted);
     private:
-        std::vector<std::shared_ptr<Task>>::iterator find_task_it(int id);
+        template<typename T> typename std::vector<std::shared_ptr<T>>::iterator find_entity_by_id(int id, std::vector<std::shared_ptr<T>>& vec);
         void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);
         void dispatch(Date date, std::vector<std::shared_ptr<Calendar_object>>& todo);
         void gather_occurence_between(Date d1, Date d2, std::shared_ptr<Calendar_object> obj, std::map<Date, std::vector<std::shared_ptr<Calendar_object>>> &temp);

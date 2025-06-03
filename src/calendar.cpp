@@ -63,7 +63,7 @@ void Calendar::add_new_PMevent(std::shared_ptr<PMevent> event, const std::vector
         throw Status::holiday_error();
 }
 
-void Calendar::add_new_Jevent(std::shared_ptr<Jevent> event, bool is_holiday)
+void Calendar::add_new_Jevent_queue(std::shared_ptr<Jevent> event, bool is_holiday)
 {
     Date date = event->get_date();
     auto interval = event->get_interval();
@@ -76,6 +76,16 @@ void Calendar::add_new_Jevent(std::shared_ptr<Jevent> event, bool is_holiday)
     invitations_.push_back(event);
 }
 
+void Calendar::add_confirmed_Jevent(std::shared_ptr<Jevent> event)
+{
+    Date date = event->get_date();
+    auto interval = event->get_interval();
+    if (over_lap_check_between(date, date, interval, event->get_step())) {
+        throw Status::over_lap();
+    }
+    jevents_.push_back(event);
+}
+
 void Calendar::add_new_task(std::shared_ptr<Task> task)
 {
     tasks_.push_back(task);
@@ -83,7 +93,7 @@ void Calendar::add_new_task(std::shared_ptr<Task> task)
 
 void Calendar::delete_task(int id)
 {
-    auto it = find_task_it(id);
+    auto it = find_entity_by_id(id, tasks_);
     if (it != tasks_.end()) {
         tasks_.erase(it);
     }
@@ -93,7 +103,7 @@ void Calendar::delete_task(int id)
 
 void Calendar::edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
-    auto it = find_task_it(id);
+    auto it = find_entity_by_id(id, tasks_);
     if (it != tasks_.end()) {
         auto ts = *it;
         if (given_opt[0]) ts->set_date(Date(date));
@@ -115,9 +125,16 @@ void Calendar::see_invitations()
         inv->show_invite_info();
 }
 
-void Calendar::confirm_invitation(int id)
+void Calendar::handle_invitation_decision(int id, bool accepetd)
 {
-
+    auto it = find_entity_by_id(id, invitations_);
+    if (it != invitations_.end()) {
+        if (accepetd)
+            add_confirmed_Jevent(*it);
+        invitations_.erase(std::remove(invitations_.begin(), invitations_.end(), *it), invitations_.end());
+    }
+    else
+        throw Status::not_found();
 }
 
 void Calendar::report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt)
@@ -137,11 +154,10 @@ void Calendar::report(std::string s_date, Date f_date, std::string mode, std::ve
     }
 }
 
-// generalize this by template and use it in confirming
-std::vector<std::shared_ptr<Task>>::iterator Calendar::find_task_it(int id)
+template<typename T> typename std::vector<std::shared_ptr<T>>::iterator Calendar::find_entity_by_id(int id, std::vector<std::shared_ptr<T>>& vec)
 {
-    auto it = tasks_.begin();
-    for (; it < tasks_.end(); ++it) {
+    auto it = vec.begin();
+    for (; it < vec.end(); ++it) {
         if ((*it)->get_id() == id) {
             break;
         }
@@ -185,6 +201,7 @@ void Calendar::report_preprocess(Date d1, Date d2, std::map<Date, std::vector<st
     gather_occurence_all_between(d1, d2, temp, tasks_, mode);
     gather_occurence_all_between(d1, d2, temp, events_, mode);
     gather_occurence_all_between(d1, d2, temp, pevents_, mode);
+    gather_occurence_all_between(d1, d2, temp, jevents_, mode);
 }
 
 template<typename T>
@@ -229,10 +246,11 @@ bool Calendar::over_lap_check_between(Date date, Date f_date, std::pair<int, int
 
 inline int mode_priority(Mode m) {
     switch (m) {
-      case Mode::periodic_event: return 0;
-      case Mode::event: return 1;
-      case Mode::task: return 2;
+      case Mode::join_event: return 0;
+      case Mode::periodic_event: return 1;
+      case Mode::event: return 2;
+      case Mode::task: return 3;
       default: break;
     }
-    return 3;
+    // return 4;
 }

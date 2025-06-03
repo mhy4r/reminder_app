@@ -17,6 +17,7 @@ inline const char GUESTS_DELIMITER = ',';
 inline const std::string INVITE_LIST_SPLITOR = " - ";
 inline const std::string QUESTION_MARK = "?";
 inline const std::string EVENT = "event";
+inline const std::string JOIN_EVENT = "join_event";
 inline const std::string PERIODIC_EVENT = "periodic_event";
 inline const std::string TASK = "task";
 inline const std::string DAILY = "Daily";
@@ -52,6 +53,7 @@ namespace Verb {
     inline const std::string TASK = "task";
     inline const std::string REPORT = "report";
     inline const std::string JOIN_EVENT = "join_event";
+    inline const std::string CONFIRM_JOIN_EVENT = "confirm_join_event";
 };
 
 namespace Method {
@@ -68,6 +70,7 @@ namespace Parameter {
     inline const std::string FROM = "from";
     inline const std::string TYPE = "type";
     inline const std::string TASK_ID = "task_id";
+    inline const std::string INVITATION_ID = "invitation_id";
     inline const std::string DATE = "date";
     inline const std::string TIME = "time";
     inline const std::string TITLE = "title";

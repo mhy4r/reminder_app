@@ -97,6 +97,12 @@ void System::confirm_invitation(std::string id)
     logged_in_->confirm_invitation(std::stoi(id));
 }
 
+void System::reject_invitation(std::string id)
+{
+    should_be_loggedin();
+    logged_in_->reject_invitation(std::stoi(id));
+}
+
 void System::validate_users(std::vector<std::string> users)
 {
     if (users.empty())  throw Status::bad_request();

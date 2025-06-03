@@ -9,7 +9,7 @@ class Jevent : public Event {
         void show_invite_info();
         Mode what() const override {return Mode::join_event;}
         void report_on(Date date) override;
-        int get_num_acceptions() { return acceptions_; }
+        int get_num_acceptions() const { return acceptions_; }
         void inc_accepted() { ++acceptions_; }
         std::string get_hostname() { return host_name_; }
     private:

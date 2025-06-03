@@ -147,9 +147,11 @@ void Calendar::handle_invitation_decision(int id, bool accepetd)
 void Calendar::check_finalize_Jevent(int id)
 {
     auto it = find_entity_by_id(id, queue_);
-    if ((*it)->get_num_acceptions() == 1) {
-        jevents_.push_back(*it);
-        queue_.erase(it);
+    if (it != queue_.end()) {
+        if ((*it)->get_num_acceptions() == 1) {
+            jevents_.push_back(*it);
+            queue_.erase(it);
+        }
     }
 }
 

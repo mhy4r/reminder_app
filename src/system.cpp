@@ -76,8 +76,9 @@ void System::handle_new_Jevent(std::string guests, std::string date, std::string
     std::for_each(guests_vector.begin(), guests_vector.end(), [&] (std::string& s) {
         s = quotationize_string(s); });
     validate_users(guests_vector);
-    logged_in_->create_Jevent(++jev_id, guests_vector, the_date, std::stoi(s_time), std::stoi(f_time), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
+    logged_in_->create_Jevent(jev_id + 1, guests_vector, the_date, std::stoi(s_time), std::stoi(f_time), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
     sent_invite_to_users(guests_vector);
+    ++jev_id;
 }
 
 void System::report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt)

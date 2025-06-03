@@ -256,7 +256,7 @@ void Create_Jevent::execute(const std::vector<std::string> &tokens)
     print_msg(std::cout, Response::OK);
 }
 
-void See_Jevent::execute(const std::vector<std::string> &tokens)
+void See_Jevent::execute(const std::vector<std::string> &)
 {
     sys_.see_invitations();
     print_msg(std::cout, Response::OK);

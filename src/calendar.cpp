@@ -73,7 +73,7 @@ void Calendar::add_new_Jevent_queue(std::shared_ptr<Jevent> event, bool is_holid
     if (is_holiday) {
         throw Status::holiday_error();
     }
-    invitations_.push_back(event);
+    queue_.push_back(event);
 }
 
 void Calendar::add_confirmed_Jevent(std::shared_ptr<Jevent> event)
@@ -82,6 +82,9 @@ void Calendar::add_confirmed_Jevent(std::shared_ptr<Jevent> event)
     auto interval = event->get_interval();
     if (over_lap_check_between(date, date, interval, event->get_step())) {
         throw Status::over_lap();
+    }
+    if (!event->is_accepted()) {
+        event->set_accepted();
     }
     jevents_.push_back(event);
 }
@@ -135,6 +138,21 @@ void Calendar::handle_invitation_decision(int id, bool accepetd)
     }
     else
         throw Status::not_found();
+}
+
+void Calendar::check_finalize_Jevent(int id)
+{
+    auto it = find_entity_by_id(id, queue_);
+    if ((*it)->is_accepted()) {
+        jevents_.push_back(*it);
+        queue_.erase(std::remove(queue_.begin(), queue_.end(), *it), queue_.end());
+    }
+}
+
+std::string Calendar::get_hostname_by_id(int id)
+{
+    auto it = find_entity_by_id(id, jevents_);
+    return (*it)->get_hostname();
 }
 
 void Calendar::report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt)
@@ -250,7 +268,6 @@ inline int mode_priority(Mode m) {
       case Mode::periodic_event: return 1;
       case Mode::event: return 2;
       case Mode::task: return 3;
-      default: break;
+      default: return 4;
     }
-    // return 4;
 }

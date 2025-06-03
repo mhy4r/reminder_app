@@ -26,6 +26,8 @@ class Calendar {
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
         void handle_invitation_decision(int id, bool accepted);
+        void check_finalize_Jevent(int id);
+        std::string get_hostname_by_id(int id);
     private:
         template<typename T> typename std::vector<std::shared_ptr<T>>::iterator find_entity_by_id(int id, std::vector<std::shared_ptr<T>>& vec);
         void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);
@@ -41,6 +43,7 @@ class Calendar {
         std::vector<std::shared_ptr<Event>> events_;
         std::vector<std::shared_ptr<Pevent>> pevents_;
         std::vector<std::shared_ptr<Jevent>> jevents_;
+        std::vector<std::shared_ptr<Jevent>> queue_;
         std::vector<std::shared_ptr<Jevent>> invitations_;
 };
 

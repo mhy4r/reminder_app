@@ -57,6 +57,7 @@ class System {
         void validate_users(std::vector<std::string> users);
         void should_be_loggedin();
         void not_should_be_loggedin();
+        std::vector<std::shared_ptr<User>>::iterator find_by_username(std::string username);
         bool is_dup_username(std::string username);
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);

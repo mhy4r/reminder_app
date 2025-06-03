@@ -80,3 +80,13 @@ void User::reject_invitation(int id)
 {
     calendar_.handle_invitation_decision(id, false);
 }
+
+void User::check_finalize_Jevent(int id)
+{
+    calendar_.check_finalize_Jevent(id);
+}
+
+std::string User::get_hostname_by_id(int id)
+{
+    calendar_.get_hostname_by_id(id);
+}

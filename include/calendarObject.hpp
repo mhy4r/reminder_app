@@ -28,11 +28,11 @@ class Calendar_object {
         virtual Mode what() const = 0;
         void base_report(const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const;
     protected:
+        int id_;
         int time_;
         int step_;
         Date date_;
         Date finish_date_;
-        int id_;
         std::string title_;
     private:
         std::string description_;

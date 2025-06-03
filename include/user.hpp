@@ -25,6 +25,8 @@ class User {
         void see_invitations();
         void confirm_invitation(int id);
         void reject_invitation(int id);
+        void check_finalize_Jevent(int id);
+        std::string get_hostname_by_id(int id);
     private:
         int ts_id;
         int ev_id;

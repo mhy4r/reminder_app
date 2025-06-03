@@ -95,6 +95,9 @@ void System::confirm_invitation(std::string id)
 {
     should_be_loggedin();
     logged_in_->confirm_invitation(std::stoi(id));
+    std::string hostname = logged_in_->get_hostname_by_id(std::stoi(id));
+    auto it = find_by_username(hostname);
+    (*it)->check_finalize_Jevent(std::stoi(id));
 }
 
 void System::reject_invitation(std::string id)
@@ -107,8 +110,7 @@ void System::validate_users(std::vector<std::string> users)
 {
     if (users.empty())  throw Status::bad_request();
     for (auto& username : users) {
-        if (std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> u) {
-            return u->get_username() == username; }) == users_.end())  throw Status::not_found();
+        if (find_by_username(username) == users_.end())  throw Status::not_found();
     }
 }
 
@@ -126,10 +128,15 @@ void System::not_should_be_loggedin()
     }
 }
 
+std::vector<std::shared_ptr<User>>::iterator System::find_by_username(std::string username)
+{
+    return std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> u) {
+            return u->get_username() == username; });
+}
+
 bool System::is_dup_username(std::string username)
 {
-    auto it = std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> a) {
-        return a->get_username() == username; });
+    auto it = find_by_username(username);
     if (it == users_.end()) return false;
     return true;
 }
@@ -150,9 +157,7 @@ void System::sign_up(std::string username, std::string password)
 void System::log_in(std::string username, std::string password)
 {
     not_should_be_loggedin();
-    auto user_it = std::find_if(users_.begin(), users_.end(), [&] (std::shared_ptr<User> a) {
-        return a->get_username() == username;
-    });
+    auto user_it = find_by_username(username);
 
     if (user_it == users_.end())
         throw Status::not_found();

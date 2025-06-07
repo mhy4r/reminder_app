@@ -3,6 +3,7 @@
 
 #include <string>
 #include "date.hpp"
+#include "../include/time.hpp"
 
 enum class Mode {
     event, periodic_event, task, join_event, anymode
@@ -12,14 +13,14 @@ extern const Enum_converter<Mode> Mode_conv;
 
 class Calendar_object {
     public:
-        Calendar_object(int id, std::string title, std::string description, Date date, Date finish_date, int time, std::vector<bool> given_opt);
+        Calendar_object(int id, std::string title, std::string description, Date date, Date finish_date, Time time, std::vector<bool> given_opt);
         int get_id() {return id_;}
         Date get_date() {return date_;}
         Date get_finish_date() {return finish_date_;}
-        int get_start_hour() {return time_;}
+        int get_start_hour() {return time_.hour;}
         int get_step() {return step_;}
         void set_date(const Date& date) {date_ = date;}
-        void set_time(const int& time) {time_ = time;}
+        void set_time(const Time& time) {time_ = time;}
         void set_title(std::string& title) {title_ = title;}
         void set_description(std::string& description) {description_ = description;}
         void update_given_opt(std::vector<bool> given_opt) {given_opt_ = given_opt;}
@@ -29,7 +30,7 @@ class Calendar_object {
         void base_report(const Date& date, const std::string& type_str, const std::string& time_str, const std::string& extra) const;
     protected:
         int id_;
-        int time_;
+        Time time_;
         int step_;
         Date date_;
         Date finish_date_;

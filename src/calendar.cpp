@@ -108,7 +108,7 @@ void Calendar::edit_task(int id, std::string date, std::string time, std::string
     if (it != tasks_.end()) {
         auto ts = *it;
         if (given_opt[0]) ts->set_date(Date(date));
-        if (given_opt[1]) ts->set_time(std::stoi(time));
+        if (given_opt[1]) ts->set_time(Time(std::stoi(time)));
         if (given_opt[2]) ts->set_title(title);
         if (given_opt[3]) ts->set_description(description);
         ts->update_given_opt(given_opt);

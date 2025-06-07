@@ -1,6 +1,6 @@
 #include "event.hpp"
 
-Event::Event(int id, std::string title, std::string description, int start_time, int duration, Date date, std::vector<bool> given_opt)
+Event::Event(int id, std::string title, std::string description, Time start_time, int duration, Date date, std::vector<bool> given_opt)
 : Calendar_object(id, title, description, date, date, start_time, given_opt)
 {
     if (duration <= 0) {
@@ -12,5 +12,5 @@ Event::Event(int id, std::string title, std::string description, int start_time,
 
 void Event::report_on(Date date)
 {
-    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(time_) + " for " + std::to_string(duration_) + " hours", "");
+    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(time_.hour) + " for " + std::to_string(duration_) + " hours", "");
 } 

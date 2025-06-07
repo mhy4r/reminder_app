@@ -6,25 +6,25 @@ const Enum_converter<Frequency> Frequency_conv({
     {MONTHLY, Frequency::monthly},
 });
 
-Pevent::Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
+Pevent::Pevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Event(id, title, description, start_time, duration, s_date, given_opt), holys_(holidays)
 {
     finish_date_ = f_date;
 }
 
-PDevent::PDevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
+PDevent::PDevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Pevent(id, title, description, start_time, duration, s_date, f_date, holidays, given_opt)
 {
     step_ = 1;
 }
 
-PWevent::PWevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
+PWevent::PWevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Pevent(id, title, description, start_time, duration, s_date, f_date, holidays, given_opt), repeated_days_(repeat_pattern)
 {
     step_ = DAYS_IN_WEEK;
 }
 
-PMevent::PMevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, int repeated_day, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
+PMevent::PMevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, int repeated_day, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt)
 : Pevent(id, title, description, start_time, duration, s_date, f_date, holidays, given_opt), repeated_day_(repeated_day)
 {
     step_ = DAYS_IN_MONTH;
@@ -59,7 +59,7 @@ bool PMevent::is_on_day(Date date)
 void Pevent::report_on(Date date)
 {
     std::string typee = Frequency_conv.to_string(get_frequency());
-    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(time_) + " for " + std::to_string(duration_) + " hours", " " + typee);
+    base_report(date, Mode_conv.to_string(what()), "from " + std::to_string(time_.hour) + " for " + std::to_string(duration_) + " hours", " " + typee);
 }
 
 bool Pevent::is_holiday(Date date)

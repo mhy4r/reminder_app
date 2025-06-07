@@ -15,7 +15,7 @@ extern const Enum_converter<Frequency> Frequency_conv;
 class Pevent : public Event
 {
     public:
-        Pevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
+        Pevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
         Mode what() const override {return Mode::periodic_event;}
         virtual Frequency get_frequency() = 0;
         void report_on(Date date) override;
@@ -27,7 +27,7 @@ class Pevent : public Event
 class PDevent : public Pevent
 {
     public:
-        PDevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
+        PDevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
         Frequency get_frequency() override {return Frequency::daily;}
 };
@@ -35,7 +35,7 @@ class PDevent : public Pevent
 class PWevent : public Pevent
 {
     public:
-        PWevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
+        PWevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, std::vector<WeekDays> repeat_pattern, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
         Frequency get_frequency() override {return Frequency::weekly;}
     private:
@@ -45,7 +45,7 @@ class PWevent : public Pevent
 class PMevent : public Pevent
 {
     public:
-        PMevent(int id, std::string title, std::string description, int start_time, int duration, Date s_date, Date f_date, int repeated_day, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
+        PMevent(int id, std::string title, std::string description, Time start_time, int duration, Date s_date, Date f_date, int repeated_day, const std::vector<std::shared_ptr<Date>>& holidays, std::vector<bool> given_opt);
         bool is_on_day(Date date) override;
         Frequency get_frequency() override {return Frequency::monthly;}
     private:

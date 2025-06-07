@@ -25,14 +25,14 @@ void System::handle_new_event(std::string date, std::string s_time, std::string 
 {
     should_be_loggedin();
     Date the_date(date);
-    logged_in_->create_event(the_date, std::stoi(s_time), std::stoi(dur), title, description, is_holiday(the_date), given_opt);
+    logged_in_->create_event(the_date, Time(std::stoi(s_time)), std::stoi(dur), title, description, is_holiday(the_date), given_opt);
 }
 
 void System::handle_new_task(std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt)
 {
     should_be_loggedin();
     Date the_date(date);
-    logged_in_->create_task(the_date, std::stoi(time), title, description, given_opt);
+    logged_in_->create_task(the_date, Time(std::stoi(time)), title, description, given_opt);
 }
 
 void System::handle_delete_task(std::string id)
@@ -51,21 +51,21 @@ void System::handle_new_PDevent(std::string s_date, std::string f_date, std::str
 {
     should_be_loggedin();
     Date start(s_date), finish(f_date);
-    logged_in_->create_PDevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), given_opt);
+    logged_in_->create_PDevent(start, finish, Time(std::stoi(s_time)), std::stoi(dur), title, description, get_holidays_between(start, finish), given_opt);
 }
 
 void System::handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt)
 {
     should_be_loggedin();
     Date start(s_date), finish(f_date);
-    logged_in_->create_PWevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_with_delim(week_days, WEEKDAYS_DELIMITER)), given_opt);
+    logged_in_->create_PWevent(start, finish, Time(std::stoi(s_time)), std::stoi(dur), title, description, get_holidays_between(start, finish), weekdays_enum_convertor(split_with_delim(week_days, WEEKDAYS_DELIMITER)), given_opt);
 }
 
 void System::handle_new_PMevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string day, std::vector<bool> given_opt)
 {
     should_be_loggedin();
     Date start(s_date), finish(f_date);
-    logged_in_->create_PMevent(start, finish, std::stoi(s_time), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day), given_opt);
+    logged_in_->create_PMevent(start, finish, Time(std::stoi(s_time)), std::stoi(dur), title, description, get_holidays_between(start, finish), std::stoi(day), given_opt);
 }
 
 void System::handle_new_Jevent(std::string guests, std::string date, std::string s_time, std::string f_time, std::string title, std::string description, std::vector<bool> given_opt)
@@ -76,7 +76,7 @@ void System::handle_new_Jevent(std::string guests, std::string date, std::string
     std::for_each(guests_vector.begin(), guests_vector.end(), [&] (std::string& s) {
         s = quotationize_string(s); });
     validate_users(guests_vector);
-    logged_in_->create_Jevent(jev_id + 1, guests_vector, the_date, std::stoi(s_time), std::stoi(f_time), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
+    logged_in_->create_Jevent(jev_id + 1, guests_vector, the_date, Time(std::stoi(s_time)), Time(std::stoi(f_time)), title, description, logged_in_->get_username(), is_holiday(the_date), given_opt);
     sent_invite_to_users(guests_vector);
     ++jev_id;
 }

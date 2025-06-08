@@ -34,7 +34,7 @@ namespace Day_name {
     inline const std::string FRI = "Friday";
 };
 
-namespace Response {
+namespace Response_code {
     inline const std::string OK = "OK";
     inline const std::string EMPTY = "Empty";
     inline const std::string NOT_FOUND = "Not Found";

@@ -9,14 +9,9 @@ DATADIR      := $(datadir)/program
 
 INCLUDES     := include
 SRC_DIR      := src
+HNDLR_DIR    := handlers
 BUILD_DIR    := build
 CSV_DIR      := csv
-
-# Discover sources and data
-SRCS         := $(wildcard $(SRC_DIR)/*.cpp)
-OBJS         := $(SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
-DEPS         := $(OBJS:.o=.d)
-CSV_FILES    := $(wildcard $(CSV_DIR)/*.csv)
 
 # Which CSV to pass when running (override via CLI)
 RUN_CSV      ?= $(CSV_DIR)/idk.csv
@@ -55,6 +50,19 @@ endif
 .PHONY: all run clean distclean check test help
 
 # ——————————————————————————————————————————————————————————————
+#  Discover sources and data
+# ——————————————————————————————————————————————————————————————
+# grab every .cpp in src/ and handlers/
+SRCS    := $(wildcard $(SRC_DIR)/*.cpp) $(wildcard $(HNDLR_DIR)/*.cpp)
+# strip directory: foo.cpp, handler.cpp, …
+SRCS_BN := $(notdir $(SRCS))
+# build/*.o for each basename
+OBJS    := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(SRCS_BN))
+# dependency files
+DEPS    := $(OBJS:.o=.d)
+CSV_FILES := $(wildcard $(CSV_DIR)/*.csv)
+
+# ——————————————————————————————————————————————————————————————
 #  Default: build executable
 # ——————————————————————————————————————————————————————————————
 all: $(PROJECT_BIN)
@@ -66,13 +74,21 @@ $(PROJECT_BIN): $(OBJS)
 # ——————————————————————————————————————————————————————————————
 #  Compile & auto-generate dependencies
 # ——————————————————————————————————————————————————————————————
+# ensure build directory exists
+$(BUILD_DIR):
+	@mkdir -p $@
+
+# from src/*.cpp → build/*.o
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
 	@echo -e "$(GREEN)==> Compiling $<$(RESET)"
 	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -I$(INCLUDES) -c $< -o $@
 
-$(BUILD_DIR):
-	@mkdir -p $@
+# from handlers/*.cpp → build/*.o
+$(BUILD_DIR)/%.o: $(HNDLR_DIR)/%.cpp | $(BUILD_DIR)
+	@echo -e "$(GREEN)==> Compiling $<$(RESET)"
+	$(CXX) $(CXXFLAGS) $(DEPFLAGS) -I$(INCLUDES) -c $< -o $@
 
+# include auto-generated deps
 -include $(DEPS)
 
 # ——————————————————————————————————————————————————————————————
@@ -93,7 +109,6 @@ test: all
 	@if [ ! -x "./judge.sh" ]; then \
 	  echo "Error: judge.sh not found or not executable"; exit 1; \
 	fi
-	# Pass CSV, optional test executable and verbosity flag
 	@./judge.sh -t $(RUN_CSV) $(verbosetest) -e $(TEST_EXE)
 
 # Allow verbose testing (e.g., make test verbosetest=--verbose)
@@ -127,5 +142,5 @@ help:
 	@printf "  help            Show this message\n"
 	@printf "\nVariables:\n"
 	@printf "  PREFIX          Installation prefix (default: /usr/local)\n"
-	@printf "  RUN_CSV         CSV file to pass (default: $(CSV_DIR)/questions.csv)\n"
+	@printf "  RUN_CSV         CSV file to pass (default: $(CSV_DIR)/idk.csv)\n"
 	@printf "  TEST_EXE        Optional test executable to run (skips compile)\n"

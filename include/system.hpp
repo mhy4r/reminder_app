@@ -39,7 +39,7 @@ class System {
 
         void read_csv(const std::string& data);
         void run();
-    private:
+
         void handle_new_event(std::string date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt);
         void handle_new_PDevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::vector<bool> given_opt);
         void handle_new_PWevent(std::string s_date, std::string f_date, std::string s_time, std::string dur, std::string title, std::string description, std::string week_days, std::vector<bool> given_opt);
@@ -49,6 +49,8 @@ class System {
         void handle_delete_task(std::string id);
         void handle_edit_task(std::string id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, std::string f_date, std::string mode, std::vector<bool> given_opt);
+
+        void command_handler(std::vector<std::string>);
 
         void see_invitations();
         void confirm_invitation(std::string id);
@@ -63,9 +65,9 @@ class System {
         void sign_up(std::string username, std::string password);
         void log_in(std::string username, std::string password);
         void logout();
-        void command_handler(std::vector<std::string>);
 
         bool is_holiday(Date& date);
+    private:
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
 
         std::vector<std::shared_ptr<Date>> holidays_;

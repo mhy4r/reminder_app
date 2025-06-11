@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete Task</title>
+    <link rel="stylesheet" href="/delete_task.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Delete Task</h1>
+        <form id="delete-task-form" method="POST" action="/task/delete">
+            <label for="task-id">Task ID:</label>
+            <input type="number" id="task-id" name="task_id" min="1" required>
+            <button type="submit">Delete</button>
+        </form>
+        <div id="message" class="message"></div>
+        <p><a href="/main">Back to Main</a></p>
+    </div>
+    <script src="/delete_task.js"></script>
+</body>
+</html>

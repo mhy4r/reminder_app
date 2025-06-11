@@ -6,8 +6,6 @@ Response* SignupHandler::callback(Request* req) {
     std::string username = req->getBodyParam("username");
     std::string password = req->getBodyParam("password");
 
-    std::cout << "[DEBUG] SignupHandler got: " << username << ", " << password << std::endl;
-
     std::vector<std::string> tokens = {
         "POST", "signup", "?", "username", username, "password", password
     };
@@ -17,12 +15,24 @@ Response* SignupHandler::callback(Request* req) {
 
         auto* res = new Response(Response::Status::ok);
         res->setHeader("Content-Type", "text/html");
-        res->setBody("<p>Signup successful!</p><a href='/'>Back</a>");
+
+        std::ostringstream html;
+        html << "<!DOCTYPE html><html><head>"
+             << "<meta http-equiv='refresh' content='2;url=/main'>"
+             << "<link rel='stylesheet' href='/static/css/styles.css'>"
+             << "<title>Signup Success</title></head><body>"
+             << "<div class='form-container'>"
+             << "<h2>Signup Successful</h2>"
+             << "<p>User <strong>" << username << "</strong> created successfully.</p>"
+             << "<p>Redirecting to main page...</p>"
+             << "</div></body></html>";
+
+        res->setBody(html.str());
         return res;
 
     } catch (const std::invalid_argument& ex) {
         std::ostringstream os;
-        os << "<h3>Error: " << ex.what() << "</h3><a href='/'>Back to signup</a>";
+        os << "<h3>Error: " << ex.what() << "</h3><a href='/signup'>Back to signup</a>";
 
         auto* res = new Response(Response::Status::badRequest);
         res->setHeader("Content-Type", "text/html");
@@ -67,6 +77,228 @@ Response* MainHandler::callback(Request*) {
         auto* res = new Response(Response::Status::unauthorized);
         res->setHeader("Content-Type", "text/html");
         res->setBody("<h3>Please login first.</h3><a href='/login'>Login</a>");
+        return res;
+    }
+}
+
+Response* LogoutHandler::callback(Request*) {
+    try {
+        sys_->logout();
+        return Response::redirect("/login");
+    } catch (...) {
+        auto* res = new Response(Response::Status::unauthorized);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<h3>You are not logged in.</h3><a href='/login'>Login</a>");
+        return res;
+    }
+}
+
+Response* AddTaskHandler::callback(Request* req) {
+    std::string date = req->getBodyParam("date");
+    std::string time = req->getBodyParam("time");
+    std::string title = req->getBodyParam("title");
+    std::string description = req->getBodyParam("description");
+
+    std::vector<std::string> tokens = {
+        "POST", "task", "?", "date", date, "time", time, "title", title
+    };
+    std::vector<bool> given_opt = {false};
+
+    if (!description.empty()) {
+        tokens.push_back("description");
+        tokens.push_back(description);
+        given_opt[0] = true;
+    }
+
+    try {
+        sys_->command_handler(tokens);
+        return Response::redirect("/main");
+    } catch (const std::invalid_argument& ex) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<h3>Task creation failed: " + std::string(ex.what()) + "</h3><a href='/add-task'>Try again</a>");
+        return res;
+    }
+}
+
+Response* DeleteTaskHandler::callback(Request* req) {
+    try {
+        std::string taskId = req->getQueryParam("task_id");
+        if (taskId.empty()) {
+            throw Server::Exception("Missing task_id");
+        }
+
+        std::vector<std::string> tokens = {
+            "DELETE", "task", "?", "task_id", taskId
+        };
+        sys_->command_handler(tokens);
+
+        auto* res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/html");
+        std::ostringstream os;
+        os << "<p>Task " << taskId << " deleted successfully.</p>"
+            << "<p><a href='/main'>Back to Main</a></p>";
+        res->setBody(os.str());
+        return res;
+    }
+    catch (const std::invalid_argument& ex) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/html");
+        std::ostringstream os;
+        os << "<h3>Error: " << ex.what() << "</h3>"
+            << "<p><a href='/delete_task'>Back to Delete Task</a></p>";
+        res->setBody(os.str());
+        return res;
+    }
+    catch (const std::exception& ex) {
+        auto* res = new Response(Response::Status::internalServerError);
+        res->setHeader("Content-Type", "text/html");
+        std::ostringstream os;
+        os << "<h3>Server error: " << ex.what() << "</h3>"
+            << "<p><a href='/delete_task'>Back to Delete Task</a></p>";
+        res->setBody(os.str());
+        return res;
+    }
+}
+
+Response* EditTaskHandler::callback(Request* req) {
+    std::string id = req->getBodyParam("task_id");
+    std::string date = req->getBodyParam("date");
+    std::string time = req->getBodyParam("time");
+    std::string title = req->getBodyParam("title");
+    std::string desc = req->getBodyParam("description");
+
+    std::vector<std::string> tokens = {
+        "PUT", "task", "?", "task_id", id
+    };
+
+    std::vector<std::pair<std::string, std::string>> optionals = {
+        {"date", date}, {"time", time}, {"title", title}, {"description", desc}
+    };
+
+    bool atLeastOne = false;
+    for (const auto& [k, v] : optionals) {
+        if (!v.empty()) {
+            tokens.push_back(k);
+            tokens.push_back(v);
+            atLeastOne = true;
+        }
+    }
+
+    if (!atLeastOne) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<p>At least one optional field must be provided.</p><a href='/edit_task'>Back</a>");
+        return res;
+    }
+
+    try {
+        sys_->command_handler(tokens);
+        auto* res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<p>Task edited successfully.</p><a href='/main'>Go to Main</a>");
+        return res;
+    } catch (std::invalid_argument& e) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody(std::string("<p>Error: ") + e.what() + "</p><a href='/edit_task'>Back</a>");
+        return res;
+    }
+}
+
+Response* AddEventHandler::callback(Request* req) {
+    try {
+        std::string type = req->getBodyParam("event_type");
+
+        std::vector<std::string> tokens = {"POST"};
+
+        if (type == "normal") {
+            tokens.push_back("event");
+            tokens.push_back("?");
+            tokens.insert(tokens.end(), {
+                "date", req->getBodyParam("date"),
+                "start_time", req->getBodyParam("start_time"),
+                "duration", req->getBodyParam("duration"),
+                "title", req->getBodyParam("title")
+            });
+            if (!req->getBodyParam("description").empty()) {
+                tokens.push_back("description");
+                tokens.push_back(req->getBodyParam("description"));
+            }
+        }
+        else if (type == "join") {
+            tokens.push_back("join_event");
+            tokens.push_back("?");
+            tokens.insert(tokens.end(), {
+                "guests", req->getBodyParam("guests"),
+                "date", req->getBodyParam("date"),
+                "start_time", req->getBodyParam("start_time"),
+                "end_time", req->getBodyParam("end_time"),
+                "title", req->getBodyParam("title")
+            });
+            if (!req->getBodyParam("description").empty()) {
+                tokens.push_back("description");
+                tokens.push_back(req->getBodyParam("description"));
+            }
+        }
+        else if (type == "periodic") {
+            tokens.push_back("periodic_event");
+            tokens.push_back("?");
+            std::string freq = req->getBodyParam("frequency_type");
+            tokens.push_back("type");
+            tokens.push_back(freq);
+
+            if (freq == "Daily") {
+                tokens.insert(tokens.end(), {
+                    "start_date", req->getBodyParam("start_date"),
+                    "end_date", req->getBodyParam("end_date"),
+                    "start_time", req->getBodyParam("start_time"),
+                    "duration", req->getBodyParam("duration"),
+                    "title", req->getBodyParam("title")
+                });
+                if (!req->getBodyParam("description").empty()) {
+                    tokens.push_back("description");
+                    tokens.push_back(req->getBodyParam("description"));
+                }
+            } else if (freq == "Weekly") {
+                tokens.insert(tokens.end(), {
+                    "start_date", req->getBodyParam("start_date"),
+                    "end_date", req->getBodyParam("end_date"),
+                    "start_time", req->getBodyParam("start_time"),
+                    "duration", req->getBodyParam("duration"),
+                    "title", req->getBodyParam("title"),
+                    "week_days", req->getBodyParam("week_days")
+                });
+                if (!req->getBodyParam("description").empty()) {
+                    tokens.push_back("description");
+                    tokens.push_back(req->getBodyParam("description"));
+                }
+            } else if (freq == "Monthly") {
+                tokens.insert(tokens.end(), {
+                    "start_date", req->getBodyParam("start_date"),
+                    "end_date", req->getBodyParam("end_date"),
+                    "start_time", req->getBodyParam("start_time"),
+                    "duration", req->getBodyParam("duration"),
+                    "title", req->getBodyParam("title"),
+                    "day", req->getBodyParam("day")
+                });
+                if (!req->getBodyParam("description").empty()) {
+                    tokens.push_back("description");
+                    tokens.push_back(req->getBodyParam("description"));
+                }
+            }
+        }
+
+        sys_->command_handler(tokens);
+
+        auto* res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<h3>Event created successfully!</h3><a href='/main'>Back to main</a>");
+        return res;
+    } catch (const std::invalid_argument& ex) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/html");
+        res->setBody("<h3>Error: " + std::string(ex.what()) + "</h3><a href='/add_event'>Try again</a>");
         return res;
     }
 }

@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <title>Main Page</title>
-  <link rel="stylesheet" href="/signup.css">
+  <link rel="stylesheet" href="/main.css">
 </head>
 <body>
+  <div class="nav-buttons">
+    <a href="/add_task" class="button">Add Task</a>
+    <a href="/delete_task" class="button">Delete Task</a>
+  </div>
   <div class="signup-container">
     <h2>Welcome!</h2>
     <p>You are logged in.</p>
     <a href="/">Go to Signup</a>
   </div>
+  <form method="POST" action="/logout" style="text-align: right;">
+    <button type="submit">Logout</button>
+  </form>
 </body>
 </html>

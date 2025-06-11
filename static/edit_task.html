@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Task</title>
+  <link rel="stylesheet" href="/main.css" />
+</head>
+<body>
+  <div class="form-container">
+    <h2>Edit Task</h2>
+    <form id="editTaskForm" method="POST" action="/edit_task">
+      <label for="task_id">Task ID<span class="required">*</span>:</label>
+      <input type="text" id="task_id" name="task_id" required />
+
+      <label for="date">New Date:</label>
+      <input type="date" id="date" name="date" />
+
+      <label for="time">New Time (0-23):</label>
+      <input type="number" id="time" name="time" min="0" max="23" />
+
+      <label for="title">New Title:</label>
+      <input type="text" id="title" name="title" />
+
+      <label for="description">New Description:</label>
+      <textarea id="description" name="description" placeholder="Optional task description..."></textarea>
+
+      <button type="submit">Edit Task</button>
+    </form>
+
+    <div id="editResponse" class="response-msg"></div>
+    <a href="/main" class="back-link">Back to Main</a>
+  </div>
+
+  <script src="/edit_task.js"></script>
+</body>
+</html>

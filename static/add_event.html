@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Add Event</title>
+  <link rel="stylesheet" href="/add_event.css" />
+</head>
+<body>
+  <div class="container">
+    <h2>Add Event</h2>
+    <form action="/add_event" method="post" id="eventForm">
+      <label>Event Type:</label>
+      <select name="event_type" id="eventType" required>
+        <option value="">-- Select Type --</option>
+        <option value="normal">Normal</option>
+        <option value="join">Join</option>
+        <option value="periodic">Periodic</option>
+      </select>
+
+      <div id="normalFields" class="event-fields hidden">
+        <input type="text" name="date" placeholder="Date (yyyy/mm/dd)" required>
+        <input type="text" name="start_time" placeholder="Start Time (0-23)" required>
+        <input type="text" name="duration" placeholder="Duration (hrs)" required>
+        <input type="text" name="title" placeholder="Title" required>
+        <textarea name="description" placeholder="Description (optional)"></textarea>
+      </div>
+
+      <div id="joinFields" class="event-fields hidden">
+        <input type="text" name="guests" placeholder="Guests (comma-separated)" required>
+        <input type="text" name="date" placeholder="Date (yyyy/mm/dd)" required>
+        <input type="text" name="start_time" placeholder="Start Time" required>
+        <input type="text" name="end_time" placeholder="End Time" required>
+        <input type="text" name="title" placeholder="Title" required>
+        <textarea name="description" placeholder="Description (optional)"></textarea>
+      </div>
+
+      <div id="periodicFields" class="event-fields hidden">
+        <label>Frequency:</label>
+        <select id="frequencyType" name="frequency_type">
+          <option value="">-- Select Frequency --</option>
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="Monthly">Monthly</option>
+        </select>
+
+        <div id="dailyFields" class="periodic-sub hidden">
+          <input type="text" name="start_date" placeholder="Start Date" required>
+          <input type="text" name="end_date" placeholder="End Date" required>
+          <input type="text" name="start_time" placeholder="Start Time" required>
+          <input type="text" name="duration" placeholder="Duration" required>
+          <input type="text" name="title" placeholder="Title" required>
+          <textarea name="description" placeholder="Description (optional)"></textarea>
+        </div>
+
+        <div id="weeklyFields" class="periodic-sub hidden">
+          <input type="text" name="start_date" placeholder="Start Date" required>
+          <input type="text" name="end_date" placeholder="End Date" required>
+          <input type="text" name="start_time" placeholder="Start Time" required>
+          <input type="text" name="duration" placeholder="Duration" required>
+          <input type="text" name="title" placeholder="Title" required>
+          <input type="text" name="week_days" placeholder="Week Days (e.g. Monday,Tuesday)" required>
+          <textarea name="description" placeholder="Description (optional)"></textarea>
+        </div>
+
+        <div id="monthlyFields" class="periodic-sub hidden">
+          <input type="text" name="start_date" placeholder="Start Date" required>
+          <input type="text" name="end_date" placeholder="End Date" required>
+          <input type="text" name="start_time" placeholder="Start Time" required>
+          <input type="text" name="duration" placeholder="Duration" required>
+          <input type="text" name="title" placeholder="Title" required>
+          <input type="text" name="day" placeholder="Day of Month (1-30)" required>
+          <textarea name="description" placeholder="Description (optional)"></textarea>
+        </div>
+      </div>
+
+      <button type="submit">Create Event</button>
+      <a href="/main" class="back-btn">Back</a>
+    </form>
+  </div>
+  <script src="/add_event.js"></script>
+</body>
+</html>

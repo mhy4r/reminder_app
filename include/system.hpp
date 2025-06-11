@@ -67,6 +67,7 @@ class System {
         void logout();
 
         bool is_holiday(Date& date);
+        std::vector<std::shared_ptr<Jevent>> get_invitations() {return logged_in_->get_invitations();}
     private:
         std::vector<std::shared_ptr<Date>> get_holidays_between(Date d1, Date d2);
 

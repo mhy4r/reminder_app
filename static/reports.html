@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>See Reports</title>
+  <link rel="stylesheet" href="/reports.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>View Calendar Reports</h1>
+    <form id="report-form">
+      <label>End Date (YYYY/MM/DD)*</label>
+      <input type="text" name="to" required />
+
+      <label>Start Date (optional)</label>
+      <input type="text" name="from" />
+
+      <label>Type (optional)</label>
+      <select name="type">
+        <option value="">All</option>
+        <option value="event">Event</option>
+        <option value="periodic_event">Periodic Event</option>
+        <option value="task">Task</option>
+        <option value="join_event">Join Event</option>
+      </select>
+
+      <button type="submit">Generate Report</button>
+    </form>
+
+    <div id="results" class="results"></div>
+    <a href="/main" class="back-button">← Back to main</a>
+  </div>
+
+  <script src="/reports.js"></script>
+</body>
+</html>

@@ -302,3 +302,85 @@ Response* AddEventHandler::callback(Request* req) {
         return res;
     }
 }
+
+Response* InvitationsAPIHandler::callback(Request*) {
+    try {
+        sys_->should_be_loggedin();
+        auto invites = sys_->get_invitations();
+
+         std::ostringstream body;
+        body << "[";
+
+        for (size_t i = 0; i < invites.size(); ++i) {
+            auto& inv = invites[i];
+            body << "{"
+                 << "\"id\":" << inv->get_id() << ","
+                 << "\"title\":\"" << inv->get_title() << "\","
+                 << "\"date\":\"" << inv->get_date().print_date() << "\","
+                 << "\"start\":" << inv->get_start_hour() << ","
+                 << "\"end\":" << inv->get_interval().second
+                 << "}";
+
+            if (i < invites.size() - 1)
+                body << ",";
+        }
+
+        body << "]";
+
+        Response* res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "application/json");
+        res->setBody(body.str());
+        return res;
+    }
+    catch (...) {
+        Response* res = new Response(Response::Status::unauthorized);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("Unauthorized");
+        return res;
+    }
+}
+
+Response* ReportHandler::callback(Request* req) {
+    try {
+        sys_->should_be_loggedin();
+
+        std::string to = req->getQueryParam("to");
+        std::string from = req->getQueryParam("from");
+        std::string type = req->getQueryParam("type");
+
+        std::vector<std::string> tokens = {
+            "GET", "report", "?"
+        };
+
+        tokens.push_back("to");
+        tokens.push_back(to);
+
+        if (!from.empty()) {
+            tokens.push_back("from");
+            tokens.push_back(from);
+        }
+
+        if (!type.empty()) {
+            tokens.push_back("type");
+            tokens.push_back(type);
+        }
+
+        sys_->command_handler(tokens);
+
+        std::ostringstream out;
+        std::streambuf* old = std::cout.rdbuf(out.rdbuf());
+        sys_->command_handler(tokens);
+        std::cout.rdbuf(old);
+
+        auto* res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody(out.str());
+        return res;
+
+    } catch (const std::invalid_argument& ex) {
+        auto* res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("Error: " + std::string(ex.what()));
+        return res;
+    }
+}

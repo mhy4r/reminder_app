@@ -31,6 +31,7 @@ class Calendar {
         void check_finalize_Jevent(int id);
         std::string get_hostname_by_id(int id);
         std::shared_ptr<Jevent> get_last_in_queue() {return queue_.back();}
+        std::vector<std::shared_ptr<Jevent>> get_invitations() {return invitations_;}
     private:
         template<typename T> typename std::vector<std::shared_ptr<T>>::iterator find_entity_by_id(int id, std::vector<std::shared_ptr<T>>& vec);
         void sort(std::vector<std::shared_ptr<Calendar_object>>& todo);

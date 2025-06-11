@@ -41,6 +41,15 @@ void mapServerPaths(Server& server, System* sys) {
     server.get("/add_event.js", new ShowFile("static/add_event.js", "application/javascript"));
     server.post("/add_event", new AddEventHandler(sys));
 
+    server.get("/invitations", new ShowPage("static/invitations.html"));
+    server.get("/invitations.css", new ShowFile("static/invitations.css", "text/css"));
+    server.get("/invitations.js", new ShowFile("static/invitations.js", "application/javascript"));
+    server.get("/api/invitations", new InvitationsAPIHandler(sys));
+
+    server.get("/reports", new ShowPage("static/reports.html"));
+    server.get("/reports.css", new ShowFile("static/reports.css", "text/css"));
+    server.get("/reports.js", new ShowFile("static/reports.js", "application/javascript"));
+    server.get("/api/report", new ReportHandler(sys));
 
 }
 

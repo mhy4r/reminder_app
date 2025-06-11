@@ -24,6 +24,7 @@ class User {
         void edit_task(int id, std::string date, std::string time, std::string title, std::string description, std::vector<bool> given_opt);
         void report(std::string s_date, Date f_date, std::string mode, std::vector<bool> given_opt);
         void see_invitations();
+        std::vector<std::shared_ptr<Jevent>> get_invitations() {return calendar_.get_invitations();}
         void push_invitation(std::shared_ptr<Jevent> event);
         void confirm_invitation(int id);
         void reject_invitation(int id);

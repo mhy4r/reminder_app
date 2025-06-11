@@ -14,6 +14,7 @@ extern const Enum_converter<Mode> Mode_conv;
 class Calendar_object {
     public:
         Calendar_object(int id, std::string title, std::string description, Date date, Date finish_date, Time time, std::vector<bool> given_opt);
+        std::string get_title() {return title_;}
         int get_id() {return id_;}
         Date get_date() {return date_;}
         Date get_finish_date() {return finish_date_;}

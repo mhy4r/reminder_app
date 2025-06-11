@@ -75,4 +75,22 @@ private:
     System* sys_;
 };
 
+class InvitationsAPIHandler : public RequestHandler {
+public:
+    InvitationsAPIHandler(System* sys) : sys_(sys) {}
+    Response* callback(Request* req) override;
+
+private:
+    System* sys_;
+};
+
+class ReportHandler : public RequestHandler {
+public:
+    ReportHandler(System* sys) : sys_(sys) {}
+    Response* callback(Request* req) override;
+
+private:
+    System* sys_;
+};
+
 #endif

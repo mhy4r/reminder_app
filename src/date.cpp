@@ -50,12 +50,17 @@ std::vector<int> date_mod30_convertor(const std::vector<std::shared_ptr<Date>>& 
     return out;
 }
 
-Date::Date(std::string day, std::string month, std::string year)
+Date::Date(int day, int month, int year)
 {
-    day_ = std::stoi(day);
-    month_ = std::stoi(month);
-    year_ = std::stoi(year);
+    if (!is_valid(day, month, year)) throw Status::bad_request();
+    day_ = day;
+    month_ = month;
+    year_ = year;
 }
+
+Date::Date(std::string day, std::string month, std::string year)
+: Date(std::stoi(day), std::stoi(month), std::stoi(year))
+{}
 
 Date::Date(std::string date)
 {

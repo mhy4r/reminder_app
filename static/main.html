@@ -1,24 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Main Page</title>
-  <link rel="stylesheet" href="/main.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --accent: #FFA725;
+      --bg: #FFF5E4;
+      --secondary: #C1D8C3;
+      --text: #6A9C89;
+    }
+  </style>
 </head>
-<body>
-  <div class="nav-buttons">
-    <a href="/add_task" class="button">Add Task</a>
-    <a href="/add_event" class="button">Add Event</a>
-    <a href="/delete_task" class="button">Delete Task</a>
-    <a href="/reports" class="link-btn">View Reports</a>
+<body class="bg-[--bg] text-[--text] font-[Borisna]">
+
+
+  <div id="sidebar" class="fixed top-0 left-0 w-64 h-full bg-[--secondary] shadow-xl transform -translate-x-full transition-transform duration-300 z-40">
+    <div class="p-6">
+      <h2 class="text-xl font-bold mb-6">Navigation</h2>
+      <ul class="space-y-4">
+        <li><a href="/add_task" class="block hover:text-[--accent]">➕ Add Task</a></li>
+        <li><a href="/delete_task" class="block hover:text-[--accent]">🗑️ Delete Task</a></li>
+        <li><a href="/edit_task" class="block hover:text-[--accent]">✏️ Edit Task</a></li>
+        <li><a href="/add_event" class="block hover:text-[--accent]">📅 Add Event</a></li>
+        <li><a href="/invitations" class="block hover:text-[--accent]">📨 Invitations</a></li>
+        <li><a href="/reports" class="block hover:text-[--accent]">📊 Report</a></li>
+        <li><a href="/logout" class="block text-red-700 hover:text-red-500">🚪 Logout</a></li>
+      </ul>
+    </div>
   </div>
-  <div class="signup-container">
-    <h2>Welcome!</h2>
-    <p>You are logged in.</p>
-    <a href="/">Go to Signup</a>
+
+  
+  <div class="min-h-screen">
+    <header class="flex items-center justify-between px-6 py-4 bg-[--accent] shadow-md">
+      <button onclick="toggleSidebar()" class="text-white text-2xl">&#9776;</button>
+      <h1 class="text-2xl font-bold text-white">UTrello Dashboard</h1>
+      <div></div> 
+    </header>
+
+    <main class="p-10">
+      <div class="bg-white shadow-md rounded-xl p-8 max-w-3xl mx-auto">
+        <h2 class="text-xl font-semibold text-[--text] mb-4">Welcome to your calendar, stay productive!</h2>
+        <p class="text-gray-600">Use the sidebar to manage your events and tasks easily.</p>
+      </div>
+    </main>
   </div>
-  <form method="POST" action="/logout" style="text-align: right;">
-    <button type="submit">Logout</button>
-  </form>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('-translate-x-full');
+    }
+  </script>
+
 </body>
 </html>

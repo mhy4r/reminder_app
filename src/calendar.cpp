@@ -107,11 +107,13 @@ void Calendar::edit_task(int id, std::string date, std::string time, std::string
     auto it = find_entity_by_id(id, tasks_);
     if (it != tasks_.end()) {
         auto ts = *it;
-        if (given_opt[0]) ts->set_date(Date(date));
-        if (given_opt[1]) ts->set_time(Time(std::stoi(time)));
-        if (given_opt[2]) ts->set_title(title);
-        if (given_opt[3]) ts->set_description(description);
-        ts->update_given_opt(given_opt);
+        if (given_opt[1]) ts->set_date(Date(date));
+        if (given_opt[2]) ts->set_time(Time(std::stoi(time)));
+        if (given_opt[3]) ts->set_title(title);
+        if (given_opt[0]) {
+            ts->set_description(description);
+            ts->update_given_opt({true});
+        }
     }
     else
         throw Status::not_found();

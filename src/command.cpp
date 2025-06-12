@@ -73,7 +73,7 @@ Report::Report(System& sys) : Command (sys)
 Edit_task::Edit_task(System &sys) : Command (sys)
 {
     req_ = {Parameter::TASK_ID};
-    opt_ = {Parameter::DATE, Parameter::TIME, Parameter::TITLE, Parameter::DESCRIPTION};
+    opt_ = {Parameter::DESCRIPTION, Parameter::DATE, Parameter::TIME, Parameter::TITLE};
 }
 
 Delete_task::Delete_task(System &sys) : Command(sys)
@@ -174,7 +174,7 @@ void Edit_task::execute(const std::vector<std::string> &tokens)
 {
     std::vector<bool> given_opt;
     auto extracted = find_by_keys(tokens, req_, opt_, given_opt);
-    sys_.handle_edit_task(extracted[0], extracted[1], extracted[2], extracted[3], extracted[4], given_opt);
+    sys_.handle_edit_task(extracted[0], extracted[2], extracted[3], extracted[4], extracted[1], given_opt);
     print_msg(std::cout, Response_code::OK);
 }
 

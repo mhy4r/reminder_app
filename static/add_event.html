@@ -1,82 +1,76 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>Add Event</title>
-  <link rel="stylesheet" href="/add_event.css" />
-</head>
-<body>
-  <div class="container">
-    <h2>Add Event</h2>
-    <form action="/add_event" method="post" id="eventForm">
-      <label>Event Type:</label>
-      <select name="event_type" id="eventType" required>
-        <option value="">-- Select Type --</option>
-        <option value="normal">Normal</option>
-        <option value="join">Join</option>
-        <option value="periodic">Periodic</option>
-      </select>
+<!-- include partials/layout.html with:
+     pageTitle="Add Event", pageHeading="Create New Event",
+     active="add_event" 
+-->
 
-      <div id="normalFields" class="event-fields hidden">
-        <input type="text" name="date" placeholder="Date (yyyy/mm/dd)" required>
-        <input type="text" name="start_time" placeholder="Start Time (0-23)" required>
-        <input type="text" name="duration" placeholder="Duration (hrs)" required>
-        <input type="text" name="title" placeholder="Title" required>
-        <textarea name="description" placeholder="Description (optional)"></textarea>
-      </div>
-
-      <div id="joinFields" class="event-fields hidden">
-        <input type="text" name="guests" placeholder="Guests (comma-separated)" required>
-        <input type="text" name="date" placeholder="Date (yyyy/mm/dd)" required>
-        <input type="text" name="start_time" placeholder="Start Time" required>
-        <input type="text" name="end_time" placeholder="End Time" required>
-        <input type="text" name="title" placeholder="Title" required>
-        <textarea name="description" placeholder="Description (optional)"></textarea>
-      </div>
-
-      <div id="periodicFields" class="event-fields hidden">
-        <label>Frequency:</label>
-        <select id="frequencyType" name="frequency_type">
-          <option value="">-- Select Frequency --</option>
-          <option value="Daily">Daily</option>
-          <option value="Weekly">Weekly</option>
-          <option value="Monthly">Monthly</option>
-        </select>
-
-        <div id="dailyFields" class="periodic-sub hidden">
-          <input type="text" name="start_date" placeholder="Start Date" required>
-          <input type="text" name="end_date" placeholder="End Date" required>
-          <input type="text" name="start_time" placeholder="Start Time" required>
-          <input type="text" name="duration" placeholder="Duration" required>
-          <input type="text" name="title" placeholder="Title" required>
-          <textarea name="description" placeholder="Description (optional)"></textarea>
-        </div>
-
-        <div id="weeklyFields" class="periodic-sub hidden">
-          <input type="text" name="start_date" placeholder="Start Date" required>
-          <input type="text" name="end_date" placeholder="End Date" required>
-          <input type="text" name="start_time" placeholder="Start Time" required>
-          <input type="text" name="duration" placeholder="Duration" required>
-          <input type="text" name="title" placeholder="Title" required>
-          <input type="text" name="week_days" placeholder="Week Days (e.g. Monday,Tuesday)" required>
-          <textarea name="description" placeholder="Description (optional)"></textarea>
-        </div>
-
-        <div id="monthlyFields" class="periodic-sub hidden">
-          <input type="text" name="start_date" placeholder="Start Date" required>
-          <input type="text" name="end_date" placeholder="End Date" required>
-          <input type="text" name="start_time" placeholder="Start Time" required>
-          <input type="text" name="duration" placeholder="Duration" required>
-          <input type="text" name="title" placeholder="Title" required>
-          <input type="text" name="day" placeholder="Day of Month (1-30)" required>
-          <textarea name="description" placeholder="Description (optional)"></textarea>
-        </div>
-      </div>
-
-      <button type="submit">Create Event</button>
-      <a href="/main" class="back-btn">Back</a>
-    </form>
+<form id="add-event-form" class="form-card" novalidate action="/add_event" method="post">
+  <div class="form-group">
+    <label for="event_type">Event Type<span class="required">*</span></label>
+    <select id="event_type" name="event_type" required>
+      <option value="">-- Select Type --</option>
+      <option value="normal">Normal</option>
+      <option value="join">Join</option>
+      <option value="periodic">Periodic</option>
+    </select>
   </div>
-  <script src="/add_event.js"></script>
-</body>
-</html>
+
+  <div id="normalFields" class="form-group event-fields hidden">
+    <label for="title_normal">Title<span class="required">*</span></label>
+    <input type="text" id="title_normal" name="title" placeholder="Title">
+    <label for="start_date_normal">Date<span class="required">*</span></label>
+    <input type="date" id="start_date_normal" name="start_date">
+    <label for="start_time_normal">Time<span class="required">*</span></label>
+    <input type="time" id="start_time_normal" name="start_time">
+  </div>
+
+  <div id="joinFields" class="form-group event-fields hidden">
+    <label for="title_join">Title<span class="required">*</span></label>
+    <input type="text" id="title_join" name="title">
+    <label for="start_date_join">Date<span class="required">*</span></label>
+    <input type="date" id="start_date_join" name="start_date">
+    <label for="duration_join">Duration (mins)<span class="required">*</span></label>
+    <input type="number" id="duration_join" name="duration" min="1">
+  </div>
+
+  <fieldset id="periodicFields" class="form-group event-fields hidden">
+    <legend>Repetition Rules</legend>
+
+    <label for="start_date_periodic">Start Date<span class="required">*</span></label>
+    <input type="date" id="start_date_periodic" name="start_date">
+
+    <label for="end_date_periodic">End Date<span class="required">*</span></label>
+    <input type="date" id="end_date_periodic" name="end_date">
+
+    <label for="frequency_periodic">Frequency<span class="required">*</span></label>
+    <select id="frequency_periodic" name="frequencyType">
+      <option value="">-- Select --</option>
+      <option value="daily">Daily</option>
+      <option value="weekly">Weekly</option>
+      <option value="monthly">Monthly</option>
+    </select>
+
+    <label for="day_periodic">Day (1–30)</label>
+    <input type="number" id="day_periodic" name="day" min="1" max="30">
+
+    <label for="title_periodic">Title<span class="required">*</span></label>
+    <input type="text" id="title_periodic" name="title">
+
+    <label for="description_periodic">Description</label>
+    <textarea id="description_periodic" name="description" rows="3"></textarea>
+  </fieldset>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary">Create Event</button>
+    <a href="main.html" class="btn-secondary">Cancel</a>
+  </div>
+</form>
+
+<script>
+  document.getElementById('event_type').addEventListener('change', e => {
+    document.querySelectorAll('.event-fields').forEach(f => f.classList.add('hidden'));
+    const sel = e.target.value;
+    if (sel === 'normal')   document.getElementById('normalFields').classList.remove('hidden');
+    if (sel === 'join')     document.getElementById('joinFields').classList.remove('hidden');
+    if (sel === 'periodic') document.getElementById('periodicFields').classList.remove('hidden');
+  });
+</script>

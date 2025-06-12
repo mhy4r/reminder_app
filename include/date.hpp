@@ -19,7 +19,7 @@ extern const Enum_converter<WeekDays> Weekday_conv;
 
 class Date {
     public:
-        Date(int day, int month, int year) : day_(day), month_(month), year_(year) {}
+        Date(int day, int month, int year);
         Date(std::string day, std::string month, std::string year);
         Date(std::string date);
         Date() : Date(1, 1, 1404){}

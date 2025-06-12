@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <title>Login</title>
-  <link rel="stylesheet" href="/signup.css" />
+  <link rel="stylesheet" href="/login.css" />
 </head>
 <body>
+  <div id="error-popup" class="hidden">
+    <p id="error-message"></p>
+    <button onclick="closeError()">Close</button>
+  </div>
   <div class="signup-container">
     <h2>Login</h2>
     <form method="POST" action="/login">

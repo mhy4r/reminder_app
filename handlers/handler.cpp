@@ -15,6 +15,7 @@ Response* SignupHandler::callback(Request* req) {
 
         auto* res = new Response(Response::Status::ok);
         res->setHeader("Content-Type", "text/html");
+        res->setSessionId(username);
 
         std::ostringstream html;
         html << "<!DOCTYPE html><html><head>"
@@ -51,7 +52,9 @@ Response* LoginHandler::callback(Request* req) {
 
     try {
         sys_->command_handler(tokens);
-        return Response::redirect("/main");
+        auto* res = Response::redirect("/main");
+        res->setSessionId(username);
+        return res;
     } catch (const std::invalid_argument& ex) {
         auto* res = new Response(Response::Status::badRequest);
         res->setHeader("Content-Type", "text/html");
@@ -60,8 +63,9 @@ Response* LoginHandler::callback(Request* req) {
     }
 }
 
-Response* MainHandler::callback(Request*) {
+Response* MainHandler::callback(Request* req) {
     try {
+        if (req->getSessionId().empty()) return Response::redirect("/login");
         sys_->should_be_loggedin();
 
         std::ifstream in("static/main.html");
@@ -84,7 +88,9 @@ Response* MainHandler::callback(Request*) {
 Response* LogoutHandler::callback(Request*) {
     try {
         sys_->logout();
-        return Response::redirect("/login");
+        auto* res = Response::redirect("/login");
+        res->setSessionId("");
+        return res;
     } catch (...) {
         auto* res = new Response(Response::Status::unauthorized);
         res->setHeader("Content-Type", "text/html");
@@ -111,12 +117,13 @@ Response* AddTaskHandler::callback(Request* req) {
     }
 
     try {
+        sys_->should_be_loggedin();
         sys_->command_handler(tokens);
         return Response::redirect("/main");
     } catch (const std::invalid_argument& ex) {
         auto* res = new Response(Response::Status::badRequest);
         res->setHeader("Content-Type", "text/html");
-        res->setBody("<h3>Task creation failed: " + std::string(ex.what()) + "</h3><a href='/add-task'>Try again</a>");
+        res->setBody("<h3>Task creation failed: " + std::string(ex.what()) + "</h3><a href='/add_task'>Try again</a>");
         return res;
     }
 }
@@ -131,6 +138,7 @@ Response* DeleteTaskHandler::callback(Request* req) {
         std::vector<std::string> tokens = {
             "DELETE", "task", "?", "task_id", taskId
         };
+        sys_->should_be_loggedin();
         sys_->command_handler(tokens);
 
         auto* res = new Response(Response::Status::ok);
@@ -193,6 +201,7 @@ Response* EditTaskHandler::callback(Request* req) {
     }
 
     try {
+        sys_->should_be_loggedin();
         sys_->command_handler(tokens);
         auto* res = new Response(Response::Status::ok);
         res->setHeader("Content-Type", "text/html");
@@ -219,32 +228,32 @@ Response* AddEventHandler::callback(Request* req) {
                 "date", req->getBodyParam("date"),
                 "start_time", req->getBodyParam("start_time"),
                 "duration", req->getBodyParam("duration"),
-                "title", req->getBodyParam("title")
+                "title", '"' + req->getBodyParam("title") + '"'
             });
             if (!req->getBodyParam("description").empty()) {
                 tokens.push_back("description");
-                tokens.push_back(req->getBodyParam("description"));
+                tokens.push_back('"' + req->getBodyParam("description") + '"');
             }
         }
         else if (type == "join") {
             tokens.push_back("join_event");
             tokens.push_back("?");
             tokens.insert(tokens.end(), {
-                "guests", req->getBodyParam("guests"),
+                "guests", '"' + req->getBodyParam("guests") + '"',
                 "date", req->getBodyParam("date"),
-                "start_time", req->getBodyParam("start_time"),
-                "end_time", req->getBodyParam("end_time"),
-                "title", req->getBodyParam("title")
+                "start_time", req->getBodyParam("start_hour"),
+                "end_time", req->getBodyParam("end_hour"),
+                "title", '"' + req->getBodyParam("title") + '"'
             });
             if (!req->getBodyParam("description").empty()) {
                 tokens.push_back("description");
-                tokens.push_back(req->getBodyParam("description"));
+                tokens.push_back('"' + req->getBodyParam("description") + '"');
             }
         }
         else if (type == "periodic") {
             tokens.push_back("periodic_event");
             tokens.push_back("?");
-            std::string freq = req->getBodyParam("frequency_type");
+            std::string freq = req->getBodyParam("periodic_type");
             tokens.push_back("type");
             tokens.push_back(freq);
 
@@ -258,7 +267,7 @@ Response* AddEventHandler::callback(Request* req) {
                 });
                 if (!req->getBodyParam("description").empty()) {
                     tokens.push_back("description");
-                    tokens.push_back(req->getBodyParam("description"));
+                    tokens.push_back('"' + req->getBodyParam("description") + '"');
                 }
             } else if (freq == "Weekly") {
                 tokens.insert(tokens.end(), {
@@ -266,12 +275,12 @@ Response* AddEventHandler::callback(Request* req) {
                     "end_date", req->getBodyParam("end_date"),
                     "start_time", req->getBodyParam("start_time"),
                     "duration", req->getBodyParam("duration"),
-                    "title", req->getBodyParam("title"),
-                    "week_days", req->getBodyParam("week_days")
+                    "title", '"' + req->getBodyParam("title") + '"',
+                    "week_days", req->getBodyParam("weekdays")
                 });
                 if (!req->getBodyParam("description").empty()) {
                     tokens.push_back("description");
-                    tokens.push_back(req->getBodyParam("description"));
+                    tokens.push_back('"' + req->getBodyParam("description") + '"');
                 }
             } else if (freq == "Monthly") {
                 tokens.insert(tokens.end(), {
@@ -279,16 +288,20 @@ Response* AddEventHandler::callback(Request* req) {
                     "end_date", req->getBodyParam("end_date"),
                     "start_time", req->getBodyParam("start_time"),
                     "duration", req->getBodyParam("duration"),
-                    "title", req->getBodyParam("title"),
-                    "day", req->getBodyParam("day")
+                    "title", '"' + req->getBodyParam("title") + '"',
+                    "day", req->getBodyParam("day_of_month")
                 });
                 if (!req->getBodyParam("description").empty()) {
                     tokens.push_back("description");
-                    tokens.push_back(req->getBodyParam("description"));
+                    tokens.push_back('"' + req->getBodyParam("description") + '"');
                 }
             }
         }
-
+        sys_->should_be_loggedin();
+        std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n";
+        for (auto& x : tokens)
+            std::cout << x << ",";
+        std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n";
         sys_->command_handler(tokens);
 
         auto* res = new Response(Response::Status::ok);
@@ -347,7 +360,6 @@ Response* ReportHandler::callback(Request* req) {
         std::string to = req->getQueryParam("to");
         std::string from = req->getQueryParam("from");
         std::string type = req->getQueryParam("type");
-
         std::vector<std::string> tokens = {
             "GET", "report", "?"
         };
@@ -360,7 +372,7 @@ Response* ReportHandler::callback(Request* req) {
             tokens.push_back(from);
         }
 
-        if (!type.empty()) {
+        if (type != "everything") {
             tokens.push_back("type");
             tokens.push_back(type);
         }

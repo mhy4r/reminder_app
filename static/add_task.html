@@ -2,33 +2,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Add Task</title>
-  <link rel="stylesheet" href="/styles.css" />
-  <script src="/add_task.js" defer></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Add Task – Reminder App</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="form-container">
-    <h1>Create New Task</h1>
-    <form action="/add-task" method="post">
-      <label for="date">Date (YYYY/MM/DD):</label>
-      <input type="text" id="date" name="date" required>
+  <div class="app">
+    <aside class="sidebar" role="navigation" aria-label="Main">
+      <a href="main" class="logo">🔔 ReminderApp</a>
+      <ul class="nav">
+        <li><a href="main">Dashboard</a></li>
+        <li><a href="add_task" class="active">Add Task</a></li>
+        <li><a href="add_event">Add Event</a></li>
+        <li><a href="invitations">Invitations</a></li>
+        <li><a href="reports">Reports</a></li>
+        <li><a href="settings">Settings</a></li>
+        <li><button id="btn-logout" class="nav-logout">Log Out</button></li>
+      </ul>
+    </aside>
 
-      <label for="time">Time (0-23):</label>
-      <input type="number" id="time" name="time" min="0" max="23" required>
+    <main class="main-content">
+      <header class="topbar">
+        <h1>Add New Task</h1>
+        <button id="btn-toggle-theme" aria-label="Toggle theme">🌗</button>
+      </header>
 
-      <label for="title">Title:</label>
-      <input type="text" id="title" name="title" required>
+      <section class="page-body">
+        <form id="add-task-form" class="form-card" novalidate>
+          <div class="form-group">
+            <label for="title">Task Title<span class="required">*</span></label>
+            <input type="text" id="title" name="title" required />
+            <div class="error" aria-live="polite"></div>
+          </div>
 
-      <button type="button" id="toggle-desc">+ Add Description (optional)</button>
-      <div id="desc-container" style="display:none;">
-        <label for="description">Description:</label>
-        <textarea id="description" name="description" rows="4"></textarea>
-      </div>
+          <div class="form-group">
+            <label for="date">Due Date<span class="required">*</span></label>
+            <input
+              type="text"
+              id="date"
+              name="date"
+              placeholder="YYYY/MM/DD"
+              pattern="\d{4}\/\d{2}\/\d{2}"
+              required
+              class="date-input"
+            />
+            <small class="muted">Format: YYYY/MM/DD</small>
+            <div class="error" aria-live="polite"></div>
+          </div>
 
-      <button type="submit">Create Task</button>
-    </form>
-    <br>
-    <a href="/main">← Back to main</a>
+          <div class="form-group">
+            <label for="time">Due Time (0–23)<span class="required">*</span></label>
+            <input type="number" id="time" name="time" min="0" max="23" required />
+            <div class="error" aria-live="polite"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Save Task</button>
+            <a href="main" class="btn-secondary">Cancel</a>
+          </div>
+
+          <div id="response" class="error" aria-live="polite" style="margin-top: 1rem;"></div>
+        </form>
+      </section>
+    </main>
   </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/add_task.js"></script>
 </body>
 </html>

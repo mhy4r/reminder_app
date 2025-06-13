@@ -1,21 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Delete Task</title>
-    <link rel="stylesheet" href="/delete_task.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Delete Task – Reminder App</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-    <div class="container">
+  <div class="app">
+    <aside class="sidebar" role="navigation" aria-label="Main">
+      <a href="main" class="logo">🔔 ReminderApp</a>
+      <ul class="nav">
+        <li><a href="main">Dashboard</a></li>
+        <li><a href="add_task">Add Task</a></li>
+        <li><a href="edit_task">Edit Task</a></li>
+        <li><a href="delete_task" class="active">Delete Task</a></li>
+        <li><a href="invitations">Invitations</a></li>
+        <li><a href="reports">Reports</a></li>
+        <li><a href="settings">Settings</a></li>
+        <li><button id="btn-logout" class="nav-logout">Log Out</button></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
         <h1>Delete Task</h1>
-        <form id="delete-task-form" method="POST" action="/task/delete">
-            <label for="task-id">Task ID:</label>
-            <input type="number" id="task-id" name="task_id" min="1" required>
-            <button type="submit">Delete</button>
+        <button id="btn-toggle-theme" aria-label="Toggle theme">🌗</button>
+      </header>
+
+      <section class="page-body">
+        <form id="delete-task-form" class="form-card" novalidate>
+          <div class="form-group">
+            <label for="task_id">Task ID to Delete<span class="required">*</span></label>
+            <input type="number" id="task_id" name="task_id" min="1" required />
+            <div class="error" aria-live="polite"></div>
+          </div>
+
+          <p style="margin-bottom:1rem;">
+            Are you sure you want to permanently delete this task? This action cannot be undone.
+          </p>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" style="background: #EF4444;">Delete</button>
+            <a href="main" class="btn-secondary">Cancel</a>
+          </div>
+
+          <div id="response" class="error" aria-live="polite" style="margin-top:1rem;"></div>
         </form>
-        <div id="message" class="message"></div>
-        <p><a href="/main">Back to Main</a></p>
-    </div>
-    <script src="/delete_task.js"></script>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/delete_task.js"></script>
 </body>
 </html>

@@ -2,35 +2,79 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Edit Task</title>
-  <link rel="stylesheet" href="/main.css" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Edit Task – Reminder App</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="form-container">
-    <h2>Edit Task</h2>
-    <form id="editTaskForm" method="POST" action="/edit_task">
-      <label for="task_id">Task ID<span class="required">*</span>:</label>
-      <input type="text" id="task_id" name="task_id" required />
+  <div class="app">
+    <aside class="sidebar" role="navigation" aria-label="Main">
+      <a href="main" class="logo">🔔 ReminderApp</a>
+      <ul class="nav">
+        <li><a href="main">Dashboard</a></li>
+        <li><a href="add_task">Add Task</a></li>
+        <li><a href="edit_task" class="active">Edit Task</a></li>
+        <li><a href="invitations">Invitations</a></li>
+        <li><a href="reports">Reports</a></li>
+        <li><a href="settings">Settings</a></li>
+        <li><button id="btn-logout" class="nav-logout">Log Out</button></li>
+      </ul>
+    </aside>
 
-      <label for="date">New Date:</label>
-      <input type="date" id="date" name="date" />
+    <main class="main-content">
+      <header class="topbar">
+        <h1>Edit Task</h1>
+        <button id="btn-toggle-theme" aria-label="Toggle theme">🌗</button>
+      </header>
 
-      <label for="time">New Time (0-23):</label>
-      <input type="number" id="time" name="time" min="0" max="23" />
+      <section class="page-body">
+        <form id="edit-task-form" class="form-card" novalidate>
+          <div class="form-group">
+            <label for="task_id">Task ID<span class="required">*</span></label>
+            <input type="number" id="task_id" name="task_id" min="1" required />
+            <div class="error" aria-live="polite"></div>
+          </div>
 
-      <label for="title">New Title:</label>
-      <input type="text" id="title" name="title" />
+          <div class="form-group">
+            <label for="title">New Title</label>
+            <input type="text" id="title" name="title" />
+          </div>
 
-      <label for="description">New Description:</label>
-      <textarea id="description" name="description" placeholder="Optional task description..."></textarea>
+          <div class="form-group">
+            <label for="description">New Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+          </div>
 
-      <button type="submit">Edit Task</button>
-    </form>
+          <div class="form-group">
+            <label for="date">New Date</label>
+            <input
+              type="text"
+              id="date"
+              name="date"
+              placeholder="YYYY/MM/DD"
+              pattern="\d{4}\/\d{2}\/\d{2}"
+              class="date-input"
+            />
+            <small class="muted">Format: YYYY/MM/DD</small>
+          </div>
 
-    <div id="editResponse" class="response-msg"></div>
-    <a href="/main" class="back-link">Back to Main</a>
+          <div class="form-group">
+            <label for="time">New Time (0–23)</label>
+            <input type="number" id="time" name="time" min="0" max="23" />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Update Task</button>
+            <a href="main" class="btn-secondary">Cancel</a>
+          </div>
+
+          <div id="response" class="error" aria-live="polite" style="margin-top:1rem;"></div>
+        </form>
+      </section>
+    </main>
   </div>
 
-  <script src="/edit_task.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/edit_task.js"></script>
 </body>
 </html>

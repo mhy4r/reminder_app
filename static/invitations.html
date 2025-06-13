@@ -2,17 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Invitations</title>
-  <link rel="stylesheet" href="/invitations.css" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invitations – Reminder App</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="container">
-    <h1>My Invitations</h1>
-    <div id="invitation-list">
-    </div>
-    <a href="/main" class="back-button">← Back to main</a>
+  <div class="app">
+    <aside class="sidebar" role="navigation" aria-label="Main">
+      <a href="main" class="logo">🔔 ReminderApp</a>
+      <ul class="nav">
+        <li><a href="main">Dashboard</a></li>
+        <li><a href="add_task">Add Task</a></li>
+        <li><a href="add_event">Add Event</a></li>
+        <li><a href="invitations" class="active">Invitations</a></li>
+        <li><a href="reports">Reports</a></li>
+        <li><a href="settings">Settings</a></li>
+        <li><button id="btn-logout" class="nav-logout">Log Out</button></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h1>Pending Invitations</h1>
+        <button id="btn-toggle-theme" aria-label="Toggle theme">🌗</button>
+      </header>
+
+      <section class="page-body">
+        <div id="invite-list" class="form-card">
+          <p>Loading invitations...</p>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <script src="/invitations.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/invitations.js"></script>
 </body>
 </html>

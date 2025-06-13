@@ -1,15 +1,20 @@
-const API_BASE = '';
+window.apiPost = async function(path, data) {
+  const formBody = new URLSearchParams();
+  for (const key in data) {
+    formBody.append(key, data[key]);
+  }
 
-async function apiPost(path, data) {
-  const res = await fetch(API_BASE + path, {
+  const res = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formBody.toString(),
     credentials: 'include'
   });
+
   if (!res.ok) {
-    const err = await res.json().catch(() => null);
-    throw new Error(err?.message || res.statusText);
+    const text = await res.text();
+    throw new Error(text || res.statusText);
   }
-  return res.json();
-}
+
+  return res.text();
+};

@@ -2,58 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Main Page</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --accent: #FFA725;
-      --bg: #FFF5E4;
-      --secondary: #C1D8C3;
-      --text: #6A9C89;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Main – Reminder App</title>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="bg-[--bg] text-[--text] font-[Borisna]">
-
-
-  <div id="sidebar" class="fixed top-0 left-0 w-64 h-full bg-[--secondary] shadow-xl transform -translate-x-full transition-transform duration-300 z-40">
-    <div class="p-6">
-      <h2 class="text-xl font-bold mb-6">Navigation</h2>
-      <ul class="space-y-4">
-        <li><a href="/add_task" class="block hover:text-[--accent]">➕ Add Task</a></li>
-        <li><a href="/delete_task" class="block hover:text-[--accent]">🗑️ Delete Task</a></li>
-        <li><a href="/edit_task" class="block hover:text-[--accent]">✏️ Edit Task</a></li>
-        <li><a href="/add_event" class="block hover:text-[--accent]">📅 Add Event</a></li>
-        <li><a href="/invitations" class="block hover:text-[--accent]">📨 Invitations</a></li>
-        <li><a href="/reports" class="block hover:text-[--accent]">📊 Report</a></li>
-        <li><a href="/logout" class="block text-red-700 hover:text-red-500">🚪 Logout</a></li>
+<body>
+  <div class="app">
+    <aside class="sidebar" role="navigation" aria-label="Main">
+      <a href="main" class="logo">🔔 ReminderApp</a>
+      <ul class="nav">
+        <li><a href="main" class="active">Dashboard</a></li>
+        <li><a href="add_task">Add Task</a></li>
+        <li><a href="add_event">Add Event</a></li>
+        <li><a href="invitations">Invitations</a></li>
+        <li><a href="reports">Reports</a></li>
+        <li><a href="settings">Settings</a></li>
+        <li><button id="btn-logout" class="nav-logout">Log Out</button></li>
       </ul>
-    </div>
-  </div>
+    </aside>
 
-  
-  <div class="min-h-screen">
-    <header class="flex items-center justify-between px-6 py-4 bg-[--accent] shadow-md">
-      <button onclick="toggleSidebar()" class="text-white text-2xl">&#9776;</button>
-      <h1 class="text-2xl font-bold text-white">UTrello Dashboard</h1>
-      <div></div> 
-    </header>
+    <main class="main-content">
+      <header class="topbar">
+        <h1>Dashboard</h1>
+        <button id="btn-toggle-theme" aria-label="Toggle theme">🌗</button>
+      </header>
 
-    <main class="p-10">
-      <div class="bg-white shadow-md rounded-xl p-8 max-w-3xl mx-auto">
-        <h2 class="text-xl font-semibold text-[--text] mb-4">Welcome to your calendar, stay productive!</h2>
-        <p class="text-gray-600">Use the sidebar to manage your events and tasks easily.</p>
-      </div>
+      <section class="page-body">
+        <div class="welcome">
+          <h2>Hello again 👋</h2>
+          <p>This is your dashboard. You can manage tasks, schedule events, and check reports from here.</p>
+        </div>
+
+        <div class="dashboard-links">
+          <a href="add_task" class="dashboard-tile">➕ Add Task</a>
+          <a href="add_event" class="dashboard-tile">📅 Create Event</a>
+          <a href="reports" class="dashboard-tile">📈 View Reports</a>
+        </div>
+      </section>
     </main>
   </div>
 
-  <script>
-    function toggleSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      sidebar.classList.toggle('-translate-x-full');
-    }
-  </script>
-
+  <script src="js/common.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

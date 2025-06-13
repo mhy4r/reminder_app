@@ -3,8 +3,8 @@
 #include <sstream>
 
 Response* SignupHandler::callback(Request* req) {
-    std::string username = req->getBodyParam("username");
-    std::string password = req->getBodyParam("password");
+    std::string username = '"' + req->getBodyParam("username") + '"';
+    std::string password = '"' + req->getBodyParam("password") + '"';
 
     std::vector<std::string> tokens = {
         "POST", "signup", "?", "username", username, "password", password
@@ -43,8 +43,8 @@ Response* SignupHandler::callback(Request* req) {
 }
 
 Response* LoginHandler::callback(Request* req) {
-    std::string username = req->getBodyParam("username");
-    std::string password = req->getBodyParam("password");
+    std::string username = '"' + req->getBodyParam("username") + '"';
+    std::string password = '"' + req->getBodyParam("password") + '"';
 
     std::vector<std::string> tokens = {
         "POST", "login", "?", "username", username, "password", password
@@ -326,9 +326,13 @@ Response* InvitationsAPIHandler::callback(Request*) {
 
         for (size_t i = 0; i < invites.size(); ++i) {
             auto& inv = invites[i];
+            std::string rawTitle = inv->get_title();
+            for (size_t pos = 0; (pos = rawTitle.find('"', pos)) != std::string::npos; pos += 2) {
+                rawTitle.insert(pos, "\\");
+            }
             body << "{"
                  << "\"id\":" << inv->get_id() << ","
-                 << "\"title\":\"" << inv->get_title() << "\","
+                 << "\"title\":\"" << rawTitle << "\","
                  << "\"date\":\"" << inv->get_date().print_date() << "\","
                  << "\"start\":" << inv->get_start_hour() << ","
                  << "\"end\":" << inv->get_interval().second
@@ -393,6 +397,60 @@ Response* ReportHandler::callback(Request* req) {
         auto* res = new Response(Response::Status::badRequest);
         res->setHeader("Content-Type", "text/plain");
         res->setBody("Error: " + std::string(ex.what()));
+        return res;
+    }
+}
+
+Response* AcceptInvitationHandler::callback(Request* req) {
+    if (req->getSessionId().empty()) {
+        return Response::redirect("/login");
+    }
+
+    std::string idStr = req->getBodyParam("invitation_id");
+    if (idStr.empty()) {
+        auto res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("Missing invitation_id");
+        return res;
+    }
+
+    try {
+        sys_->confirm_invitation(idStr);
+        auto res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("OK");
+        return res;
+    } catch (const std::exception& e) {
+        auto res = new Response(Response::Status::internalServerError);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody(std::string("Error: ") + e.what());
+        return res;
+    }
+}
+
+Response* RejectInvitationHandler::callback(Request* req) {
+    if (req->getSessionId().empty()) {
+        return Response::redirect("/login");
+    }
+
+    std::string idStr = req->getBodyParam("invitation_id");
+    if (idStr.empty()) {
+        auto res = new Response(Response::Status::badRequest);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("Missing invitation_id");
+        return res;
+    }
+
+    try {
+        sys_->reject_invitation(idStr);
+        auto res = new Response(Response::Status::ok);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody("OK");
+        return res;
+    } catch (const std::exception& e) {
+        auto res = new Response(Response::Status::internalServerError);
+        res->setHeader("Content-Type", "text/plain");
+        res->setBody(std::string("Error: ") + e.what());
         return res;
     }
 }

@@ -6,6 +6,23 @@
 #include "../APHTTP/utils/response.hpp"
 #include "system.hpp"
 
+class AuthenticatedPageHandler : public RequestHandler {
+public:
+    AuthenticatedPageHandler(const std::string& pagePath, System* sys)
+      : page_(pagePath), sys_(sys) {}
+
+    Response* callback(Request* req) override {
+        if (req->getSessionId().empty()) {
+            return Response::redirect("/login");
+        }
+        return page_.callback(req);
+    }
+
+private:
+    ShowPage page_;
+    System* sys_;
+};
+
 class SignupHandler : public RequestHandler {
 public:
     SignupHandler(System* sys) : sys_(sys) {}
@@ -87,6 +104,24 @@ private:
 class ReportHandler : public RequestHandler {
 public:
     ReportHandler(System* sys) : sys_(sys) {}
+    Response* callback(Request* req) override;
+
+private:
+    System* sys_;
+};
+
+class AcceptInvitationHandler : public RequestHandler {
+public:
+    AcceptInvitationHandler(System* sys) : sys_(sys) {}
+    Response* callback(Request* req) override;
+
+private:
+    System* sys_;
+};
+
+class RejectInvitationHandler : public RequestHandler {
+public:
+    RejectInvitationHandler(System* sys) : sys_(sys) {}
     Response* callback(Request* req) override;
 
 private:

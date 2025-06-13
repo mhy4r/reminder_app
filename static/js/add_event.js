@@ -69,12 +69,12 @@ document.addEventListener('DOMContentLoaded', () => {
         payload.title = section.querySelector('[name="title"]').value;
         payload.description = section.querySelector('[name="description"]')?.value || '';
 
-        if (periodicType === 'weekly') {
+        if (periodicType === 'Weekly') {
           const weekdayEls = section.querySelectorAll('input[name="weekdays"]:checked');
           payload.weekdays = Array.from(weekdayEls).map(el => el.value).join(',');
         }
 
-        if (periodicType === 'monthly') {
+        if (periodicType === 'Monthly') {
           payload.day_of_month = section.querySelector('[name="day_of_month"]').value;
         }
       }

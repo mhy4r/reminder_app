@@ -1,9 +1,9 @@
 #ifndef SIGNUP_HANDLER_HPP
 #define SIGNUP_HANDLER_HPP
 
-#include "../APHTTP/server/route.hpp"
-#include "../APHTTP/server/server.hpp"
-#include "../APHTTP/utils/response.hpp"
+#include "route.hpp"
+#include "server.hpp"
+#include "response.hpp"
 #include "system.hpp"
 
 class AuthenticatedPageHandler : public RequestHandler {
